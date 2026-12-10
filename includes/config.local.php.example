@@ -1,0 +1,22 @@
+<?php
+/**
+ * Copy to `includes/config.local.php` (ignored by Git) for environment-specific overrides
+ * without modifying tracked application code.
+ */
+return [
+    // Set to 'production' to default DEMO_MODE to false automatically.
+    'APP_ENV' => 'production',
+
+    // Explicit toggle: false disables demo auto-payment & demo inline MFA.
+    'DEMO_MODE' => false,
+
+    // Database connection (adjust for your production/staging MySQL instance).
+    'DB_HOST' => '127.0.0.1',
+    'DB_NAME' => 'taylors_tailor',
+    'DB_USER' => 'taylors_app',
+    'DB_PASS' => 'CHANGE_ME',
+
+    // Studio operational parameters.
+    'SHIPPING_FEE' => 35000,
+    'DAILY_CAPACITY' => 3,
+];

@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pengiriman | Taylor's Tailor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="assets/app.js"></script>
+<script src="assets/motion.js" defer></script>
+<script src="assets/i18n.js" defer></script>
+</head>
+<body class="antialiased pb-28 lg:pb-12">
+<main class="max-w-6xl mx-auto px-5 md:px-10 py-6 md:py-10">
+  <div id="hdr"></div>
+  <div class="grid lg:grid-cols-[1.4fr_.8fr] gap-8">
+    <section>
+      <p class="text-xs uppercase tracking-[.2em] font-bold text-amber-800">Langkah 2 dari 4</p>
+      <h1 class="font-display text-3xl md:text-4xl tracking-tight mt-2">Ke mana pesanan dikirim?</h1>
+      <p class="text-stone-600 mt-2">Pilih alamat pengiriman atau tambahkan alamat baru. Titik lokasi peta bersifat opsional.</p>
+
+      <div id="addrs" class="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+
+      <button id="pin" type="button" class="mt-5 w-full text-left bg-white border border-stone-300 hover:border-gray-900 rounded-2xl p-5 flex items-center gap-4 shadow-xs transition-all cursor-pointer">
+        <span class="w-11 h-11 shrink-0 rounded-xl bg-amber-100 text-amber-900 grid place-items-center">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>
+        </span>
+        <span class="flex-1 min-w-0">
+          <span class="block font-bold text-sm sm:text-base text-[#242821]">Tambah alamat pengiriman</span>
+          <span class="block text-xs sm:text-sm text-stone-600 mt-0.5">Lokasi opsional; alamat jalan dan kota wajib diisi.</span>
+        </span>
+        <span aria-hidden="true" class="text-stone-400 font-bold text-xl">+</span>
+      </button>
+
+      <div id="pinform" class="hidden mt-4 bg-white rounded-2xl p-5 md:p-6 border-2 border-amber-500 shadow-xs">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <h2 class="font-display text-xl">Alamat baru</h2>
+            <p id="pinmsg" class="text-xs text-stone-600 mt-1">Isi jalan/patokan dan kota pengiriman.</p>
+          </div>
+          <button id="cancelpin" type="button" class="text-xs font-semibold text-stone-500 underline hover:text-[#242821] cursor-pointer">Batal</button>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+          <label class="block text-sm font-semibold md:col-span-2">Jalan / patokan<input id="street" placeholder="Jalan / patokan" aria-label="Jalan atau patokan" class="tt-field font-normal"></label>
+          <label class="block text-sm font-semibold">Kota<input id="city" placeholder="Kota" aria-label="Kota" class="tt-field font-normal"></label>
+          <label class="block text-sm font-semibold">Label alamat (opsional)<input id="addrlabel" placeholder="Rumah / Kantor" class="tt-field font-normal"></label>
+          <label class="block text-sm font-semibold">Provinsi (opsional)<input id="province" placeholder="DKI Jakarta" class="tt-field font-normal"></label>
+          <label class="block text-sm font-semibold">Kode pos (opsional)<input id="postal" maxlength="10" placeholder="12190" class="tt-field font-normal"></label>
+        </div>
+        <p id="perr" role="alert" class="text-sm text-red-700 mt-3"></p>
+        <div class="mt-4 flex flex-wrap items-center gap-3">
+          <button id="savepin" type="button" class="bg-gray-900 text-white rounded-xl px-5 py-3 text-sm font-bold hover:bg-amber-800 cursor-pointer">Simpan alamat</button>
+          <button id="gpsbtn" type="button" class="inline-flex items-center gap-1.5 rounded-xl border border-stone-300 bg-stone-50 px-4 py-3 text-xs font-semibold text-stone-700 hover:border-gray-900 cursor-pointer">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg>
+            <span>Gunakan lokasi saat ini</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <aside class="lg:sticky lg:top-6 lg:self-start bg-white border border-stone-200/90 rounded-2xl p-6 shadow-xs">
+      <h2 class="font-display text-xl">Ringkasan pesanan</h2>
+      <div id="contact-preview" class="mt-4 rounded-xl bg-stone-50 border border-stone-200/80 p-3.5 text-sm"></div>
+      <dl class="mt-4 pt-4 border-t border-stone-200 space-y-2.5 text-sm">
+        <div class="flex justify-between text-stone-600"><dt>Subtotal</dt><dd id="sub" class="font-medium text-[#242821] tabular-nums"></dd></div>
+        <div class="flex justify-between text-stone-600"><dt>Estimasi ongkir</dt><dd id="ship" class="font-medium text-[#242821] tabular-nums"></dd></div>
+      </dl>
+      <div class="border-t border-stone-200 mt-4 pt-4 flex justify-between items-baseline">
+        <span class="font-semibold">Total</span>
+        <strong id="total" class="font-display text-2xl tabular-nums"></strong>
+      </div>
+      <p class="goerr text-sm text-red-700 mt-3" role="alert"></p>
+      <button id="go" class="hidden lg:block mt-4 w-full bg-gray-900 text-white rounded-xl py-3.5 text-sm font-bold hover:bg-amber-800 cursor-pointer">Lanjut ke pembayaran</button>
+    </aside>
+  </div>
+</main>
+<div class="lg:hidden fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur border-t border-stone-200 p-3 z-10" style="padding-bottom:max(.75rem,env(safe-area-inset-bottom))">
+  <button id="mgo" class="w-full bg-gray-900 text-white rounded-xl py-3.5 text-sm font-bold cursor-pointer">Lanjut ke pembayaran</button>
+</div>
+
+<script>
+(async function initShipping(){await TT.ready;if(TT.productLoadError){TT.showCatalogError();return}
+TT.header(3);
+const cart = TT.load(), $ = id => document.getElementById(id), t = TT.totals(cart);
+if(TT.unavailableItems.length){TT.showUnavailableCart();return}
+let guest = {}; try { guest = JSON.parse(localStorage.getItem('tt_guest')) || {}; } catch (e) {}
+if (!cart.length || !guest.email) { location.replace('cart.html'); return; }
+$('sub').textContent = TT.idr(t.subtotal); $('ship').textContent = TT.idr(t.shipping); $('total').textContent = TT.idr(t.total);
+$('contact-preview').innerHTML = `<div class="flex items-start justify-between gap-2"><div class="min-w-0"><p class="font-semibold text-[#242821] truncate">${TT.esc(guest.name)}</p><p class="text-xs text-stone-600 truncate">${TT.esc(guest.email)} · ${TT.esc(guest.phone)}</p></div><a href="checkout.html" class="text-xs font-semibold underline text-amber-800 shrink-0">Ubah kontak</a></div>`;
+
+let addrs = []; try { addrs = JSON.parse(localStorage.getItem('tt_addresses')) || []; } catch (e) {}
+addrs = addrs.filter(a => a && a.street && a.city && !/sample/i.test(a.label || '') && a.street !== 'Jl. Contoh No. 1');
+let sel = addrs.length ? addrs[0].id : null, coords = null;
+const store = () => { try { localStorage.setItem('tt_addresses', JSON.stringify(addrs)); } catch (e) {} };
+
+function render() {
+  $('addrs').innerHTML = addrs.length ? addrs.map((a, i) => {
+    const extra = [a.province, a.postal_code].filter(Boolean).join(' ');
+    return `<div data-id="${a.id}" role="radio" tabindex="0" aria-checked="${a.id === sel}" class="${i === 0 ? 'md:col-span-2 ' : ''}rounded-2xl p-5 border-2 cursor-pointer transition-all ${a.id === sel ? 'border-amber-500 bg-amber-50/70 shadow-xs' : 'border-stone-200 bg-white hover:border-stone-400'}">
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-[11px] font-bold uppercase tracking-widest text-amber-800">${TT.esc(a.label)}</span>
+        <div class="flex items-center gap-2.5">
+          <button type="button" data-del-addr="${a.id}" class="text-xs text-stone-500 underline hover:text-red-700 cursor-pointer">Hapus</button>
+          <span class="w-6 h-6 rounded-full grid place-items-center text-xs font-bold ${a.id === sel ? 'bg-gray-900 text-white' : 'bg-stone-100 text-stone-400'}">${a.id === sel ? '✓' : ''}</span>
+        </div>
+      </div>
+      <p class="font-bold mt-2 text-[#242821]">${TT.esc(a.name)} <span class="font-normal text-stone-500">· ${TT.esc(a.phone)}</span></p>
+      <p class="text-sm text-stone-600 mt-0.5">${TT.esc(a.street)}, ${TT.esc(a.city)}${extra ? ' · ' + TT.esc(extra) : ''}${a.lat ? ' · pinned' : ''}</p>
+    </div>`;
+  }).join('') : '<div class="md:col-span-2 rounded-2xl border border-dashed border-stone-300 bg-white p-6 text-sm text-stone-600">Belum ada alamat tersimpan. Tambahkan alamat pengiriman Anda di bawah.</div>';
+}
+$('addrs').addEventListener('click', e => {
+  const del = e.target.closest('[data-del-addr]');
+  if (del) {
+    const id = +del.dataset.delAddr;
+    addrs = addrs.filter(x => x.id !== id);
+    if (sel === id) sel = addrs.length ? addrs[0].id : null;
+    store(); render(); return;
+  }
+  const c = e.target.closest('[data-id]');
+  if (c) { sel = +c.dataset.id; document.querySelector('.goerr').textContent = ''; $('perr').textContent = ''; render(); }
+});
+$('addrs').addEventListener('keydown', e => {
+  if (e.key !== 'Enter' && e.key !== ' ') return;
+  const c = e.target.closest('[data-id]');
+  if (!c || e.target.closest('[data-del-addr]')) return;
+  e.preventDefault(); sel = +c.dataset.id; document.querySelector('.goerr').textContent = ''; render();
+});
+
+$('pin').onclick = () => {
+  coords = null;
+  $('pinform').classList.remove('hidden');
+  $('pinmsg').textContent = 'Isi jalan/patokan dan kota pengiriman.';
+  $('street').focus();
+};
+$('gpsbtn').onclick = () => {
+  const m = $('pinmsg'); m.textContent = 'Mencoba mengambil lokasi...';
+  if (!navigator.geolocation) { m.textContent = 'Lokasi tidak tersedia. Anda tetap bisa mengetik alamat.'; return; }
+  navigator.geolocation.getCurrentPosition(
+    p => { coords = { lat: +p.coords.latitude.toFixed(6), lng: +p.coords.longitude.toFixed(6) }; m.textContent = 'Lokasi tersimpan. Tetap isi jalan atau patokan agar kurir menemukan alamat.'; },
+    () => { coords = null; m.textContent = 'Izin lokasi tidak diberikan. Silakan isi alamat secara manual.'; }, { timeout: 10000 });
+};
+$('cancelpin').onclick = () => { $('pinform').classList.add('hidden'); $('perr').textContent = ''; };
+$('savepin').onclick = () => {
+  const s = $('street').value.trim(), c = $('city').value.trim();
+  const lbl = $('addrlabel').value.trim(), prov = $('province').value.trim(), post = $('postal').value.trim();
+  if (s.length < 4 || c.length < 2) { $('perr').textContent = 'Isi jalan/patokan dan kota dengan benar.'; return; }
+  const a = { id: Date.now(), label: lbl || (coords ? 'Lokasi saya' : 'Alamat baru'), name: guest.name, phone: guest.phone, street: s, city: c, province: prov, postal_code: post };
+  if (coords) { a.lat = coords.lat; a.lng = coords.lng; }
+  addrs.push(a); sel = a.id; store();
+  $('pinform').classList.add('hidden');
+  $('street').value = $('city').value = $('addrlabel').value = $('province').value = $('postal').value = '';
+  $('perr').textContent = ''; document.querySelector('.goerr').textContent = ''; render();
+};
+function proceed() {
+  const a = addrs.find(x => x.id === sel);
+  if (!a) { document.querySelector('.goerr').textContent = 'Tambahkan dan pilih alamat pengiriman terlebih dahulu.'; $('pinform').classList.remove('hidden'); $('street').focus(); return; }
+  store(); try { localStorage.setItem('tt_ship', JSON.stringify(a)); } catch (e) { document.querySelector('.goerr').textContent = 'Alamat tidak dapat disimpan di browser. Periksa pengaturannya.'; return; }
+  location.href = 'payment.html';
+}
+$('go').onclick = $('mgo').onclick = proceed;
+render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Busana made-to-measure yang dirancang untuk pas di tubuh dan keseharian Anda.">
+<title>Busana Made-to-Measure | Taylor's Tailor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="assets/app.js"></script>
+<script src="assets/motion.js" defer></script>
+<script src="assets/i18n.js" defer></script>
+<style>
+.display{font-family:'Playfair Display',serif}
+.hero{background:linear-gradient(105deg,rgba(22,25,21,.86) 0%,rgba(22,25,21,.52) 48%,rgba(22,25,21,.16) 100%),url('assets/media/hero-atelier.jpg') center 34%/cover}
+</style>
+</head>
+<body class="antialiased">
+<header id="site-header"></header>
+
+<main>
+  <section class="hero min-h-[540px] md:min-h-[640px] flex items-end text-white">
+    <div class="max-w-7xl mx-auto w-full px-5 md:px-10 py-14 md:py-24">
+      <p class="inline-flex items-center gap-2 text-xs uppercase tracking-[.24em] text-amber-300 font-bold">
+        <span class="w-6 h-px bg-amber-400"></span>Dijahit untuk Anda
+      </p>
+      <h1 class="display max-w-2xl text-4xl sm:text-5xl md:text-6xl leading-[1.08] tracking-tight mt-4">Pakaian yang terasa seperti memang milik Anda.</h1>
+      <p class="max-w-lg mt-5 text-stone-200/95 text-base md:text-lg leading-relaxed">Pilih gaya dan kain. Kami bantu membuatnya pas dengan ukuran tubuh dan cara Anda bergerak.</p>
+      <div class="mt-8 flex flex-wrap items-center gap-3">
+        <a href="#koleksi" class="inline-flex items-center gap-2 bg-amber-500 text-[#181b16] font-bold px-7 py-3.5 rounded-full hover:bg-amber-400 shadow-sm text-sm">
+          <span>Lihat koleksi</span><span aria-hidden="true">↓</span>
+        </a>
+        <a href="track.html" class="inline-flex items-center border border-white/35 bg-white/10 backdrop-blur-xs text-white font-semibold px-6 py-3.5 rounded-full hover:bg-white/20 text-sm">Lacak pesanan</a>
+      </div>
+    </div>
+  </section>
+
+  <section aria-label="Standar atelier" class="bg-[#eae8df]/85 border-b border-stone-200">
+    <div class="max-w-7xl mx-auto px-5 md:px-10 py-6 grid grid-cols-1 sm:grid-cols-3 gap-5 text-sm">
+      <div class="flex items-start gap-3">
+        <span class="mt-0.5 text-amber-800 font-bold text-xs">01</span>
+        <div><p class="font-semibold text-[#242821]">Pola dibuat per pesanan</p><p class="text-xs text-stone-600 mt-0.5">Setiap busana dipotong baru sesuai 12 titik ukuran Anda.</p></div>
+      </div>
+      <div class="flex items-start gap-3">
+        <span class="mt-0.5 text-amber-800 font-bold text-xs">02</span>
+        <div><p class="font-semibold text-[#242821]">Ditinjau master tailor</p><p class="text-xs text-stone-600 mt-0.5">Profil ukuran diperiksa dulu sebelum proses pemotongan kain.</p></div>
+      </div>
+      <div class="flex items-start gap-3">
+        <span class="mt-0.5 text-amber-800 font-bold text-xs">03</span>
+        <div><p class="font-semibold text-[#242821]">Transparansi 5 tahap jahit</p><p class="text-xs text-stone-600 mt-0.5">Pantau antrean, estimasi selesai, dan progres tiap busana.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="max-w-7xl mx-auto px-5 md:px-10 py-16 md:py-24">
+    <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-5 mb-8">
+      <div>
+        <p class="text-xs uppercase tracking-[.22em] text-amber-800 font-bold">Koleksi pilihan</p>
+        <h2 id="koleksi" class="display text-3xl md:text-5xl tracking-tight mt-2">Dibuat dengan cermat.</h2>
+      </div>
+      <p class="max-w-md text-sm text-stone-600 leading-relaxed">Setiap pesanan dibuat setelah Anda memilih. Harga sudah ditampilkan di depan; ukuran bisa dilengkapi setelah checkout.</p>
+    </div>
+
+    <div class="flex flex-wrap items-center justify-between gap-4 mb-8 pb-4 border-b border-stone-200/80">
+      <div id="category-filters" class="flex flex-wrap gap-2" role="group" aria-label="Kategori"></div>
+      <p id="catalog-count" class="text-xs font-medium text-stone-500 tabular-nums"></p>
+    </div>
+
+    <div id="products" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7 md:gap-8">
+      <div class="rounded-2xl bg-white border border-stone-200 overflow-hidden animate-pulse"><div class="aspect-[4/5] bg-stone-200"></div><div class="p-5 space-y-3"><div class="h-3 w-24 bg-stone-200 rounded"></div><div class="h-6 w-2/3 bg-stone-200 rounded"></div><div class="h-10 bg-stone-100 rounded-xl"></div></div></div>
+      <div class="hidden sm:block rounded-2xl bg-white border border-stone-200 overflow-hidden animate-pulse"><div class="aspect-[4/5] bg-stone-200"></div><div class="p-5 space-y-3"><div class="h-3 w-24 bg-stone-200 rounded"></div><div class="h-6 w-2/3 bg-stone-200 rounded"></div><div class="h-10 bg-stone-100 rounded-xl"></div></div></div>
+      <div class="hidden lg:block rounded-2xl bg-white border border-stone-200 overflow-hidden animate-pulse"><div class="aspect-[4/5] bg-stone-200"></div><div class="p-5 space-y-3"><div class="h-3 w-24 bg-stone-200 rounded"></div><div class="h-6 w-2/3 bg-stone-200 rounded"></div><div class="h-10 bg-stone-100 rounded-xl"></div></div></div>
+    </div>
+    <p id="catalog-message" role="status" aria-live="polite" class="mt-5 text-sm text-red-800"></p>
+    <p id="added" role="status" aria-live="polite" class="sr-only"></p>
+  </section>
+
+  <section class="bg-[#eae8df] border-y border-stone-200/80">
+    <div class="max-w-7xl mx-auto px-5 md:px-10 py-16 md:py-24">
+      <div class="grid lg:grid-cols-[.9fr_2.1fr] gap-10 items-start">
+        <div>
+          <p class="text-xs uppercase tracking-[.22em] text-amber-800 font-bold">Cara pesan</p>
+          <h2 class="display text-3xl md:text-4xl tracking-tight mt-2">Pas dari awal.</h2>
+          <p class="text-sm text-stone-600 leading-relaxed mt-3">Dirancang agar proses memesan busana khusus tetap tenang, jelas, dan bisa diikuti dari rumah.</p>
+          <a href="measurements.html" class="inline-flex items-center gap-1.5 mt-6 text-sm font-semibold text-[#242821] underline underline-offset-4 hover:text-amber-800">Pelajari panduan ukuran →</a>
+        </div>
+        <div class="grid sm:grid-cols-3 gap-5">
+          <article class="bg-[#f8f7f3] rounded-2xl p-6 border border-stone-300/60">
+            <span class="inline-flex w-9 h-9 rounded-full bg-amber-500/20 text-amber-900 items-center justify-center text-xs font-bold">01</span>
+            <h3 class="display text-xl font-bold mt-4">Pilih busana</h3>
+            <p class="text-sm text-stone-600 mt-2 leading-relaxed">Tentukan model dan bahan yang paling sesuai dengan kebutuhan Anda.</p>
+          </article>
+          <article class="bg-[#f8f7f3] rounded-2xl p-6 border border-stone-300/60">
+            <span class="inline-flex w-9 h-9 rounded-full bg-amber-500/20 text-amber-900 items-center justify-center text-xs font-bold">02</span>
+            <h3 class="display text-xl font-bold mt-4">Lengkapi ukuran</h3>
+            <p class="text-sm text-stone-600 mt-2 leading-relaxed">Isi ukuran sendiri lewat panduan interaktif atau minta bantuan tailor.</p>
+          </article>
+          <article class="bg-[#f8f7f3] rounded-2xl p-6 border border-stone-300/60">
+            <span class="inline-flex w-9 h-9 rounded-full bg-amber-500/20 text-amber-900 items-center justify-center text-xs font-bold">03</span>
+            <h3 class="display text-xl font-bold mt-4">Ikuti prosesnya</h3>
+            <p class="text-sm text-stone-600 mt-2 leading-relaxed">Pantau setiap tahap jahit dari ukur, potong, jahit, hingga siap dikirim.</p>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Product Quick View Modal -->
+<div id="quick-view" class="tt-modal-root fixed inset-0 z-50 hidden grid place-items-center p-4 sm:p-6" aria-hidden="true">
+  <div class="tt-modal-backdrop fixed inset-0 bg-[#1a1d18]/55 backdrop-blur-xs" data-qv-close></div>
+  <div role="dialog" aria-modal="true" aria-labelledby="qv-title" class="tt-modal-card relative z-10 w-full max-w-3xl bg-[#f8f7f3] rounded-2xl border border-stone-200 shadow-2xl overflow-hidden grid grid-cols-1 md:grid-cols-[1.05fr_.95fr] max-h-[90vh]">
+    <div class="relative bg-stone-200 aspect-[4/4] md:aspect-auto md:min-h-[440px]">
+      <img id="qv-img" src="" alt="" class="w-full h-full object-cover object-top">
+      <span id="qv-cat" class="absolute top-4 left-4 rounded-full bg-white/90 backdrop-blur-xs px-3 py-1 text-[11px] font-bold uppercase tracking-[.14em] text-amber-900"></span>
+    </div>
+    <div class="p-6 md:p-8 flex flex-col overflow-y-auto bg-white">
+      <div class="flex items-start justify-between gap-3">
+        <p class="text-[11px] font-bold uppercase tracking-[.18em] text-amber-800">Detail busana</p>
+        <button type="button" data-qv-close aria-label="Tutup" class="w-8 h-8 -mt-1 -mr-1 rounded-full grid place-items-center text-stone-500 hover:bg-stone-100 text-xl cursor-pointer">×</button>
+      </div>
+      <h3 id="qv-title" class="display text-2xl md:text-3xl font-bold mt-2 text-[#242821]"></h3>
+      <p id="qv-price" class="text-xl font-bold text-[#242821] mt-2 tabular-nums"></p>
+      <p id="qv-desc" class="text-sm text-stone-600 leading-relaxed mt-4"></p>
+      <dl class="mt-5 pt-4 border-t border-stone-200/80 space-y-2.5 text-sm">
+        <div class="flex justify-between gap-3"><dt class="text-stone-500">Bahan</dt><dd id="qv-fabric" class="font-medium text-[#242821] text-right"></dd></div>
+        <div class="flex justify-between gap-3"><dt class="text-stone-500">Estimasi pengerjaan</dt><dd id="qv-lead" class="font-medium text-[#242821] tabular-nums"></dd></div>
+      </dl>
+      <p class="mt-4 rounded-xl bg-[#f3efe4] border border-stone-200/80 px-3.5 py-2.5 text-xs text-stone-700 leading-relaxed">Master tailor kami meninjau setiap profil ukuran sebelum kain dipotong.</p>
+      <div class="mt-auto pt-6 flex gap-2.5">
+        <button id="qv-add" type="button" class="flex-1 bg-gray-900 hover:bg-amber-800 text-white rounded-xl py-3.5 text-sm font-bold cursor-pointer">Tambah ke keranjang</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer class="bg-[#242821] text-stone-300">
+  <div class="max-w-7xl mx-auto px-5 md:px-10 py-14 grid grid-cols-1 md:grid-cols-3 gap-10">
+    <div>
+      <a href="index.html" class="display text-2xl font-bold text-white">Taylor's <span class="text-amber-400">Tailor</span></a>
+      <p class="text-sm text-stone-400 leading-relaxed mt-3 max-w-xs">Atelier made-to-measure di Jakarta. Busana dirancang khusus mengikuti postur, kain pilihan, dan keseharian Anda.</p>
+    </div>
+    <div class="text-sm">
+      <p class="text-xs font-bold uppercase tracking-[.18em] text-amber-400">Layanan pelanggan</p>
+      <ul class="mt-3 space-y-2.5">
+        <li><a href="#koleksi" class="hover:text-white">Koleksi</a></li>
+        <li><a href="cart.html" class="hover:text-white">Keranjang</a></li>
+        <li><a href="measurements.html" class="hover:text-white">Isi ukuran</a></li>
+        <li><a href="track.html" class="hover:text-white">Lacak pesanan</a></li>
+      </ul>
+    </div>
+    <div class="text-sm">
+      <p class="text-xs font-bold uppercase tracking-[.18em] text-amber-400">Studio</p>
+      <p class="mt-3 text-stone-400 leading-relaxed">Jakarta · Senin–Sabtu, 09.00–18.00 WIB</p>
+      <p class="mt-4"><a href="admin/" class="inline-flex items-center gap-1.5 text-stone-300 hover:text-white underline underline-offset-4">Studio staf →</a></p>
+    </div>
+  </div>
+  <div class="border-t border-white/10">
+    <div class="max-w-7xl mx-auto px-5 md:px-10 py-5 flex flex-wrap justify-between gap-3 text-xs text-stone-400">
+      <span>© Taylor's Tailor · Jakarta</span>
+      <span>Dijahit sesuai ukuran</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+TT.siteHeader('home');
+const products = document.getElementById('products');
+const categoryFilters = document.getElementById('category-filters');
+const catalogCount = document.getElementById('catalog-count');
+const catalogMessage = document.getElementById('catalog-message');
+const qvModal = document.getElementById('quick-view');
+let selectedCategory = 'ALL';
+let activeProductId = null;
+
+function renderFilters() {
+  const categories = [...new Set(TT.products.map(p => p.category).filter(Boolean))];
+  if (categories.length <= 1) { categoryFilters.innerHTML = ''; return; }
+  const opts = [{ key: 'ALL', label: 'Semua' }, ...categories.map(c => ({ key: c, label: c }))];
+  categoryFilters.innerHTML = opts.map(o => {
+    const active = selectedCategory === o.key;
+    return `<button type="button" data-cat="${TT.esc(o.key)}" aria-pressed="${active}" class="rounded-full px-4 py-2 text-xs font-bold tracking-wide border transition-colors cursor-pointer ${active ? 'bg-gray-900 text-white border-gray-900' : 'bg-white text-stone-700 border-stone-300 hover:border-gray-900'}">${TT.esc(o.label)}</button>`;
+  }).join('');
+}
+
+function renderProducts() {
+  if (TT.productLoadError) catalogMessage.textContent = 'Koleksi belum tersambung ke katalog terbaru: ' + TT.productLoadError;
+  renderFilters();
+  const list = selectedCategory === 'ALL' ? TT.products : TT.products.filter(p => p.category === selectedCategory);
+  catalogCount.textContent = list.length ? `${list.length} busana` : '';
+  if (!list.length) {
+    products.innerHTML = '<div class="sm:col-span-2 lg:col-span-3 rounded-2xl border border-dashed border-stone-300 bg-white p-12 text-center text-sm text-stone-600">Tidak ada busana di kategori ini.</div>';
+    return;
+  }
+  products.innerHTML = list.map(p => {
+    const lead = Number(p.lead_days) || 5;
+    return `<article class="bg-white rounded-2xl border border-stone-200/90 hover:border-stone-300 shadow-xs hover:shadow-md transition-all overflow-hidden flex flex-col group">
+      <div class="relative aspect-[4/5] overflow-hidden bg-stone-200 cursor-pointer" data-qv="${p.id}">
+        <img src="${TT.esc(p.image)}" alt="${TT.esc(p.name)}" loading="lazy" class="w-full h-full object-cover object-top group-hover:scale-[1.035] transition-transform duration-700 ease-out">
+        <div class="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/35 to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end justify-center pb-3">
+          <span class="rounded-full bg-white/95 px-4 py-1.5 text-xs font-bold text-[#242821] shadow-sm">Detail busana</span>
+        </div>
+        <span class="absolute top-3.5 left-3.5 rounded-full bg-white/92 backdrop-blur-xs px-3 py-1 text-[11px] font-bold uppercase tracking-[.14em] text-amber-900 shadow-xs">${TT.esc(p.category)}</span>
+      </div>
+      <div class="p-5 md:p-6 flex-1 flex flex-col">
+        <div class="flex items-center justify-between gap-2 text-[11px] uppercase tracking-[.14em] font-semibold text-stone-500">
+          <span class="text-amber-800 font-bold">Dijahit sesuai ukuran</span>
+          <span class="tabular-nums">${lead} hari kerja</span>
+        </div>
+        <div class="flex justify-between items-baseline gap-3 mt-2">
+          <h3 class="display text-xl leading-snug text-[#242821]"><button type="button" data-qv="${p.id}" class="text-left hover:text-amber-800 cursor-pointer">${TT.esc(p.name)}</button></h3>
+          <span class="font-bold whitespace-nowrap text-[#242821] tabular-nums">${TT.idr(p.price)}</span>
+        </div>
+        <p class="text-xs font-medium text-stone-500 mt-1">${TT.esc(p.fabric)}</p>
+        <p class="text-sm text-stone-600 leading-relaxed mt-3 flex-1 line-clamp-2">${TT.esc(p.description)}</p>
+        <div class="mt-5 pt-4 border-t border-stone-100 flex items-center gap-2">
+          <button type="button" data-add="${p.id}" class="flex-1 bg-gray-900 text-white rounded-xl py-2.5 text-xs sm:text-sm font-bold hover:bg-amber-800 cursor-pointer">Tambah ke keranjang</button>
+          <button type="button" data-qv="${p.id}" class="rounded-xl border border-stone-300 px-3.5 py-2.5 text-xs font-semibold text-stone-700 hover:border-gray-900 hover:text-[#242821] cursor-pointer">Detail</button>
+        </div>
+      </div>
+    </article>`;
+  }).join('');
+}
+
+function openQuickView(id) {
+  const p = TT.products.find(x => x.id === Number(id));
+  if (!p) return;
+  activeProductId = p.id;
+  document.getElementById('qv-img').src = p.image || '';
+  document.getElementById('qv-img').alt = p.name;
+  document.getElementById('qv-cat').textContent = p.category || '';
+  document.getElementById('qv-title').textContent = p.name;
+  document.getElementById('qv-price').textContent = TT.idr(p.price);
+  document.getElementById('qv-desc').textContent = p.description || '';
+  document.getElementById('qv-fabric').textContent = p.fabric || '—';
+  document.getElementById('qv-lead').textContent = `${Number(p.lead_days) || 5} hari kerja`;
+  qvModal.classList.remove('hidden');
+  requestAnimationFrame(() => qvModal.classList.add('is-open'));
+  qvModal.setAttribute('aria-hidden', 'false');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeQuickView() {
+  if (qvModal.classList.contains('hidden')) return;
+  qvModal.classList.remove('is-open');
+  qvModal.setAttribute('aria-hidden', 'true');
+  document.body.style.overflow = '';
+  setTimeout(() => qvModal.classList.add('hidden'), 240);
+}
+
+categoryFilters.addEventListener('click', e => {
+  const b = e.target.closest('[data-cat]');
+  if (!b) return;
+  selectedCategory = b.dataset.cat;
+  renderProducts();
+});
+
+products.addEventListener('click', e => {
+  const addBtn = e.target.closest('[data-add]');
+  if (addBtn) {
+    TT.add(addBtn.dataset.add);
+    document.getElementById('added').textContent = 'Busana ditambahkan ke keranjang.';
+    if (window.TTMotion) window.TTMotion.cartFeedback(addBtn, null, document.getElementById('cart-count'));
+    addBtn.textContent = 'Ditambahkan';
+    TT.openCartDrawer();
+    setTimeout(() => { if (addBtn.isConnected) addBtn.textContent = 'Tambah ke keranjang'; }, 1200);
+    return;
+  }
+  const qvBtn = e.target.closest('[data-qv]');
+  if (qvBtn) openQuickView(qvBtn.dataset.qv);
+});
+
+qvModal.addEventListener('click', e => {
+  if (e.target.closest('[data-qv-close]')) closeQuickView();
+});
+document.getElementById('qv-add').addEventListener('click', () => {
+  if (!activeProductId) return;
+  TT.add(activeProductId);
+  closeQuickView();
+  setTimeout(() => TT.openCartDrawer(), 220);
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && !qvModal.classList.contains('hidden')) closeQuickView();
+});
+
+TT.ready.then(() => { renderProducts(); TT.updateCartBadges(); });
+</script>
+</body>
+</html>

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keranjang | Taylor's Tailor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="assets/app.js"></script>
+<script src="assets/motion.js" defer></script>
+<script src="assets/i18n.js" defer></script>
+<style>.display{font-family:'Playfair Display',serif}</style>
+</head>
+<body class="antialiased pb-24 lg:pb-12">
+<main class="max-w-6xl mx-auto px-5 md:px-10 py-6 md:py-10">
+  <div id="hdr"></div>
+  <p class="text-xs uppercase tracking-[.2em] font-bold text-amber-800">Sebelum dijahit</p>
+  <h1 class="display text-3xl md:text-4xl tracking-tight mt-2">Keranjang Anda</h1>
+  <div class="grid lg:grid-cols-[1.4fr_.8fr] gap-8 mt-7">
+    <section>
+      <p id="unavailable" role="status" class="text-sm text-amber-900 mb-3"></p>
+      <div id="items" class="space-y-4"></div>
+      <a href="index.html#koleksi" class="inline-block mt-6 text-sm font-semibold text-stone-700 hover:text-[#242821] underline underline-offset-4">← Lanjut memilih busana</a>
+    </section>
+    <aside class="lg:sticky lg:top-6 lg:self-start bg-white border border-stone-200/90 rounded-2xl p-6 shadow-xs">
+      <h2 class="display text-xl">Ringkasan</h2>
+      <dl class="mt-5 space-y-3 text-sm">
+        <div class="flex justify-between text-stone-600"><dt>Subtotal</dt><dd id="sub" class="font-medium text-[#242821] tabular-nums"></dd></div>
+        <div class="flex justify-between text-stone-600"><dt>Estimasi ongkir</dt><dd id="ship" class="font-medium text-[#242821] tabular-nums"></dd></div>
+      </dl>
+      <div class="border-t border-stone-200 mt-4 pt-4 flex justify-between items-baseline">
+        <span class="font-semibold">Total</span>
+        <strong id="total" class="display text-2xl tabular-nums"></strong>
+      </div>
+      <a id="cta" href="checkout.html" class="block mt-5 text-center bg-gray-900 text-white rounded-xl py-3.5 text-sm font-bold hover:bg-amber-800">Lanjut checkout</a>
+      <p class="text-xs text-stone-500 mt-3.5 leading-relaxed">Checkout tanpa akun. Ukuran bisa dilengkapi setelah pesanan dibuat.</p>
+      <p class="mt-4 rounded-xl bg-[#f3efe4] border border-stone-200/80 px-3.5 py-2.5 text-xs text-stone-700 leading-relaxed">Master tailor kami meninjau setiap profil ukuran sebelum kain dipotong.</p>
+    </aside>
+  </div>
+</main>
+<div class="lg:hidden fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur border-t border-stone-200 p-3 z-10" style="padding-bottom:max(.75rem,env(safe-area-inset-bottom))">
+  <a id="mcta" href="checkout.html" class="block text-center bg-gray-900 text-white rounded-xl py-3.5 text-sm font-bold">Lanjut checkout · <span id="mtotal" class="tabular-nums"></span></a>
+</div>
+<script>
+(async function initCart(){await TT.ready;if(TT.productLoadError){TT.showCatalogError();return}
+TT.header(1);let cart=TT.load();const $=id=>document.getElementById(id);
+function render(){const t=TT.totals(cart);$('total').textContent=TT.idr(t.total);$('mtotal').textContent=TT.idr(t.total);$('sub').textContent=TT.idr(t.subtotal);$('ship').textContent=TT.idr(t.shipping);
+$('unavailable').innerHTML=TT.unavailableItems.length?`Ada ${TT.unavailableItems.length} produk di keranjang yang sudah tidak tersedia. <button data-act="clear-unavailable" class="font-bold underline cursor-pointer">Hapus produk tersebut</button> sebelum checkout.`:'';
+['cta','mcta'].forEach(id=>{const a=$(id),blocked=!cart.length||TT.unavailableItems.length>0;a.classList.toggle('pointer-events-none',blocked);a.classList.toggle('opacity-40',blocked);a.setAttribute('aria-disabled',String(blocked));if(!cart.length)a.href='index.html#koleksi';else a.href='checkout.html'});
+if(!cart.length){$('items').innerHTML='<div class="bg-white border border-stone-200 rounded-2xl p-8 md:p-12 text-center"><p class="display text-2xl">Belum ada busana di keranjang.</p><p class="text-stone-600 mt-2 text-sm">Lihat koleksi dan pilih busana yang ingin dibuat khusus untuk Anda.</p><a href="index.html#koleksi" class="inline-block mt-6 bg-gray-900 hover:bg-amber-800 text-white rounded-xl px-6 py-3 text-sm font-bold">Jelajahi koleksi</a></div>';return}
+$('items').innerHTML=cart.map(it=>{const p=TT.products.find(x=>x.id===Number(it.id));return `<article class="bg-white border border-stone-200/90 rounded-2xl p-4 sm:p-5 flex gap-4 sm:gap-5 shadow-xs">
+<img src="${TT.esc(p?p.image:'')}" alt="${TT.esc(p?p.name:it.name)}" class="w-24 h-28 md:w-32 md:h-36 object-cover object-top bg-stone-100 rounded-xl shrink-0">
+<div class="flex-1 min-w-0 flex flex-col">
+  <p class="text-[11px] uppercase tracking-[.14em] font-bold text-amber-800">Dijahit sesuai ukuran</p>
+  <h2 class="display text-lg md:text-xl mt-1 text-[#242821]">${TT.esc(p?p.name:it.name)}</h2>
+  <p class="text-sm text-stone-500 mt-0.5">${TT.esc(it.fabric)}</p>
+  <div class="mt-auto pt-4 flex flex-wrap items-center justify-between gap-3">
+    <div class="inline-flex items-center gap-1 rounded-xl border border-stone-200 bg-stone-50 p-1" data-id="${it.id}">
+      <button data-act="dec" aria-label="Kurangi jumlah" class="rounded-lg hover:bg-white w-8 h-8 font-bold cursor-pointer">−</button>
+      <span class="w-7 text-center text-sm font-semibold tabular-nums">${it.qty}</span>
+      <button data-act="inc" aria-label="Tambah jumlah" class="rounded-lg hover:bg-white w-8 h-8 font-bold cursor-pointer">+</button>
+    </div>
+    <div class="flex items-center gap-4">
+      <button data-act="del" data-del-id="${it.id}" class="text-xs font-medium underline text-stone-500 hover:text-red-700 cursor-pointer">Hapus</button>
+      <b class="text-base tabular-nums">${TT.idr(it.price*it.qty)}</b>
+    </div>
+  </div>
+</div></article>`}).join('')}
+document.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(!b)return;if(b.dataset.act==='clear-unavailable'){TT.removeUnavailable();cart=TT.load();render();return}const id=b.dataset.delId||b.parentElement.dataset.id;const it=cart.find(x=>Number(x.id)===Number(id));if(!it)return;if(b.dataset.act==='inc')it.qty=Math.min(it.qty+1,10);if(b.dataset.act==='dec')it.qty=Math.max(it.qty-1,1);if(b.dataset.act==='del')cart=cart.filter(x=>x!==it);TT.save(cart);render()});render();
+})();
+</script>
+</body>
+</html>

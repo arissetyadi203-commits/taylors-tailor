@@ -1,0 +1,15 @@
+# Local runtime secrets & overrides
+.env
+.env.*
+!.env.example
+includes/config.local.php
+
+# Runtime product uploads (keep directory & .htaccess security guard)
+assets/uploads/products/*
+!assets/uploads/products/.htaccess
+!assets/uploads/products/.gitkeep
+
+# OS / editor artifacts
+.DS_Store
+Thumbs.db
+

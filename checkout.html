@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kontak | Taylor's Tailor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="assets/app.js"></script>
+<script src="assets/motion.js" defer></script>
+<script src="assets/i18n.js" defer></script>
+<style>.display{font-family:'Playfair Display',serif}</style>
+</head>
+<body class="antialiased pb-12">
+<main class="max-w-6xl mx-auto px-5 md:px-10 py-6 md:py-10">
+  <div id="hdr"></div>
+  <div class="grid lg:grid-cols-[1.4fr_.8fr] gap-8">
+    <section>
+      <p class="text-xs uppercase tracking-[.2em] font-bold text-amber-800">Langkah 1 dari 4</p>
+      <h1 class="display text-3xl md:text-4xl tracking-tight mt-2">Ke mana kami menghubungi Anda?</h1>
+      <p class="text-stone-600 mt-2">Checkout sebagai tamu—akun tidak diperlukan. Gunakan email aktif untuk melacak pesanan.</p>
+      <form id="form" class="mt-7 bg-white border border-stone-200/90 p-5 md:p-7 rounded-2xl space-y-4 shadow-xs">
+        <label class="block text-sm font-semibold">Nama lengkap<input id="name" name="name" autocomplete="name" required minlength="2" class="tt-field font-normal"></label>
+        <label class="block text-sm font-semibold">Email<input id="email" name="email" type="email" autocomplete="email" required class="tt-field font-normal"></label>
+        <label class="block text-sm font-semibold">Nomor WhatsApp / telepon<input id="phone" name="phone" type="tel" autocomplete="tel" required minlength="8" class="tt-field font-normal"></label>
+        <p id="error" role="alert" class="text-sm text-red-700"></p>
+        <button class="w-full bg-gray-900 text-white rounded-xl py-3.5 text-sm font-bold hover:bg-amber-800 cursor-pointer">Lanjut ke pengiriman</button>
+      </form>
+      <p class="text-xs text-stone-500 mt-4">Sudah punya akun? <button id="login" type="button" class="underline font-semibold text-[#242821] hover:text-amber-800 cursor-pointer">Masuk opsional</button></p>
+      <form id="loginform" class="hidden mt-4 bg-white border border-stone-200 rounded-2xl p-5 space-y-3 shadow-xs">
+        <label class="block text-sm font-semibold">Email akun<input id="loginemail" type="email" autocomplete="username" class="tt-field font-normal"></label>
+        <label class="block text-sm font-semibold">Kata sandi<input id="loginpw" type="password" autocomplete="current-password" class="tt-field font-normal"></label>
+        <button class="bg-gray-900 text-white rounded-xl px-5 py-2.5 text-sm font-bold hover:bg-amber-800 cursor-pointer">Masuk</button>
+      </form>
+      <p id="loginmsg" role="status" class="text-sm text-stone-600 mt-2"></p>
+    </section>
+    <aside class="lg:sticky lg:top-6 lg:self-start bg-white border border-stone-200/90 rounded-2xl p-6 shadow-xs">
+      <h2 class="display text-xl">Ringkasan pesanan</h2>
+      <ul id="lines" class="mt-4 divide-y divide-stone-100"></ul>
+      <dl class="border-t border-stone-200 mt-4 pt-4 space-y-2.5 text-sm">
+        <div class="flex justify-between text-stone-600"><dt>Subtotal</dt><dd id="sub" class="font-medium text-[#242821] tabular-nums"></dd></div>
+        <div class="flex justify-between text-stone-600"><dt>Estimasi ongkir</dt><dd id="ship" class="font-medium text-[#242821] tabular-nums"></dd></div>
+      </dl>
+      <div class="border-t border-stone-200 mt-4 pt-4 flex justify-between items-baseline">
+        <span class="font-semibold">Total</span>
+        <strong id="total" class="display text-2xl tabular-nums"></strong>
+      </div>
+      <div class="mt-4 rounded-xl bg-[#f3efe4] border border-stone-200/80 px-3.5 py-2.5 text-xs text-stone-700">
+        Estimasi selesai: <strong id="est" class="text-[#242821]">Menghitung...</strong>
+      </div>
+    </aside>
+  </div>
+</main>
+<script>
+(async function initCheckout(){await TT.ready;if(TT.productLoadError){TT.showCatalogError();return}
+TT.header(2);
+const $=id=>document.getElementById(id),cart=TT.load(),t=TT.totals(cart);
+if(TT.unavailableItems.length){TT.showUnavailableCart();return}
+if(!cart.length){location.replace('index.html');return}
+$('lines').innerHTML=cart.map(i=>{const p=TT.products.find(x=>x.id===Number(i.id));return `<li class="py-3 flex justify-between gap-3 text-sm"><span>${TT.esc(p?p.name:i.name)} <span class="text-stone-500">× ${i.qty}</span></span><b class="tabular-nums">${TT.idr(i.price*i.qty)}</b></li>`}).join('');
+$('sub').textContent=TT.idr(t.subtotal);$('ship').textContent=TT.idr(t.shipping);$('total').textContent=TT.idr(t.total);
+try{const g=JSON.parse(localStorage.getItem('tt_guest'));if(g){$('name').value=g.name||'';$('email').value=g.email||'';$('phone').value=g.phone||''}}catch(e){}
+fetch('api/estimate.php?ids='+cart.map(i=>i.id).join(',')).then(r=>r.json()).then(d=>{$('est').textContent=new Date(d.date+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})}).catch(()=>{$('est').textContent='Belum tersedia'});
+$('form').addEventListener('submit',e=>{e.preventDefault();const guest={name:$('name').value.trim(),email:$('email').value.trim(),phone:$('phone').value.trim()};if(guest.name.length<2||!$('email').validity.valid||guest.phone.replace(/\D/g,'').length<8){$('error').textContent='Mohon periksa kembali nama, email, dan nomor telepon.';return}try{localStorage.setItem('tt_guest',JSON.stringify(guest))}catch(x){$('error').textContent='Penyimpanan browser tidak tersedia. Coba aktifkan penyimpanan lalu ulangi.';return}location.href='shipping.html'});
+$('login').onclick=()=>{$('loginform').classList.toggle('hidden')};
+$('loginform').addEventListener('submit',async e=>{e.preventDefault();try{const r=await fetch('api/auth.php?action=login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:$('loginemail').value.trim(),password:$('loginpw').value})});const j=await r.json();if(!r.ok)throw new Error(j.error||'Tidak dapat masuk.');if(j.user.role!=='customer')throw new Error('Gunakan akun pelanggan.');localStorage.setItem('tt_guest',JSON.stringify({name:j.user.name,email:j.user.email,phone:j.user.phone}));$('name').value=j.user.name;$('email').value=j.user.email;$('phone').value=j.user.phone;$('loginmsg').textContent='Berhasil masuk. Anda tetap bisa melanjutkan checkout.';$('loginform').classList.add('hidden')}catch(err){$('loginmsg').textContent=err.message}});
+})();
+</script>
+</body>
+</html>

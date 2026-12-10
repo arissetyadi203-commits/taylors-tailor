@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pembayaran | Taylor's Tailor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="assets/app.js"></script>
+<script src="assets/motion.js" defer></script>
+<script src="assets/i18n.js" defer></script>
+</head>
+<body class="antialiased pb-28 lg:pb-12">
+<main class="max-w-6xl mx-auto px-5 md:px-10 py-6 md:py-10">
+  <div id="hdr"></div>
+  <div class="grid lg:grid-cols-[1.4fr_.8fr] gap-8">
+    <section>
+      <p class="text-xs uppercase tracking-[.2em] font-bold text-amber-800">Langkah 3 dari 4</p>
+      <h1 class="font-display text-3xl md:text-4xl tracking-tight mt-2">Pilih metode pembayaran</h1>
+      <p class="text-stone-600 mt-2">Detail kartu dimasukkan di halaman penyedia pembayaran, bukan di situs ini.</p>
+      <div id="opts" class="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      <div id="demo-banner" class="mt-6 rounded-xl bg-amber-50/80 border border-amber-200 px-4 py-3 text-xs text-amber-950 flex items-center gap-2.5">
+        <span id="demo-banner-dot" class="w-2 h-2 rounded-full bg-amber-500 shrink-0"></span>
+        <span id="demo-banner-text">Mode demo: tidak ada tagihan sungguhan.</span>
+      </div>
+    </section>
+
+    <aside class="lg:sticky lg:top-6 lg:self-start bg-white border border-stone-200/90 rounded-2xl p-6 shadow-xs">
+      <h2 class="font-display text-xl">Ringkasan pesanan</h2>
+      <ul id="lines" class="mt-4 divide-y divide-stone-100"></ul>
+      <dl class="border-t border-stone-200 mt-4 pt-4 space-y-2.5 text-sm">
+        <div class="flex justify-between text-stone-600"><dt>Subtotal</dt><dd id="sub" class="font-medium text-[#242821] tabular-nums"></dd></div>
+        <div class="flex justify-between text-stone-600"><dt>Estimasi ongkir</dt><dd id="ship" class="font-medium text-[#242821] tabular-nums"></dd></div>
+      </dl>
+      <div class="border-t border-stone-200 mt-4 pt-4 flex justify-between items-baseline">
+        <span class="font-semibold">Total pembayaran</span>
+        <strong id="total" class="font-display text-2xl tabular-nums"></strong>
+      </div>
+      <div class="mt-4 rounded-xl bg-stone-50 border border-stone-200/80 p-3.5 text-xs text-stone-600 leading-relaxed">
+        <span class="font-semibold text-[#242821]">Dikirim ke:</span> <span id="to"></span>
+      </div>
+      <p class="perr text-sm text-red-700 mt-3" role="alert"></p>
+      <button class="pay hidden lg:block mt-4 w-full bg-gray-900 text-white rounded-xl py-3.5 text-sm font-bold hover:bg-amber-800 cursor-pointer">Bayar sekarang</button>
+    </aside>
+  </div>
+</main>
+<div class="lg:hidden fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur border-t border-stone-200 p-3 z-10" style="padding-bottom:max(.75rem,env(safe-area-inset-bottom))">
+  <button class="pay w-full bg-gray-900 text-white rounded-xl py-3.5 text-sm font-bold cursor-pointer">Bayar sekarang</button>
+</div>
+
+<script>
+(async function initPayment(){await TT.ready;if(TT.productLoadError){TT.showCatalogError();return}
+TT.header(4);
+const cart = TT.load(), $ = id => document.getElementById(id), t = TT.totals(cart);
+if(!TT.demoMode){const banner=$('demo-banner'),dot=$('demo-banner-dot'),txt=$('demo-banner-text');if(banner){banner.className='mt-6 rounded-xl bg-stone-50 border border-stone-200 px-4 py-3 text-xs text-stone-700 flex items-center gap-2.5'}if(dot){dot.className='w-2 h-2 rounded-full bg-stone-500 shrink-0'}if(txt){txt.textContent='Pembayaran akan diverifikasi oleh Studio sebelum pesanan diproses.'}}
+if(TT.unavailableItems.length){TT.showUnavailableCart();return}
+let guest, ship; try { guest = JSON.parse(localStorage.getItem('tt_guest')); ship = JSON.parse(localStorage.getItem('tt_ship')); } catch (e) {}
+if (!cart.length || !guest || !ship) { location.replace('cart.html'); return; }
+$('lines').innerHTML = cart.map(i => {
+  const p = TT.products.find(x => x.id === Number(i.id));
+  return `<li class="py-3 flex justify-between gap-3 text-sm"><span>${TT.esc(p ? p.name : i.name)} <span class="text-stone-500">× ${i.qty}</span></span><b class="tabular-nums">${TT.idr(i.price * i.qty)}</b></li>`;
+}).join('');
+$('sub').textContent = TT.idr(t.subtotal); $('ship').textContent = TT.idr(t.shipping); $('total').textContent = TT.idr(t.total);
+$('to').textContent = [ship.street, ship.city, ship.province, ship.postal_code].filter(Boolean).join(', ');
+
+const M = [
+  { id: 'card', title: 'Kartu kredit / debit', sub: 'Visa, Mastercard, JCB', tag: 'CARD', wide: true },
+  { id: 'qris', title: 'QRIS', sub: 'E-wallet atau mobile banking', tag: 'QR' },
+  { id: 'virtual_account', title: 'Virtual Account', sub: 'BCA, Mandiri, BNI, BRI', tag: 'VA' }
+];
+let sel = null;
+function render() {
+  $('opts').innerHTML = M.map(m => `
+    <div data-m="${m.id}" role="radio" tabindex="0" aria-checked="${m.id === sel}" class="${m.wide ? 'md:col-span-2 ' : ''}rounded-2xl p-5 border-2 cursor-pointer transition-all flex items-center gap-4 ${m.id === sel ? 'border-amber-500 bg-amber-50/75 shadow-xs' : 'border-stone-200 bg-white hover:border-stone-400'}">
+      <span class="w-12 h-12 shrink-0 rounded-xl grid place-items-center font-display font-bold text-xs tracking-wider transition-colors ${m.id === sel ? 'bg-amber-500 text-gray-900' : 'bg-gray-900 text-amber-400'}">${m.tag}</span>
+      <span class="flex-1 min-w-0"><span class="block font-bold text-[#242821]">${m.title}</span><span class="block text-sm text-stone-600">${m.sub}</span></span>
+      <span class="w-6 h-6 rounded-full grid place-items-center text-xs font-bold shrink-0 ${m.id === sel ? 'bg-gray-900 text-white' : 'bg-stone-100 text-stone-400'}">${m.id === sel ? '✓' : ''}</span>
+    </div>`).join('');
+  document.querySelectorAll('.pay').forEach(b => {
+    b.classList.toggle('opacity-50', !sel);
+    b.textContent = sel ? 'Bayar ' + TT.idr(t.total) : 'Pilih metode pembayaran';
+  });
+}
+$('opts').addEventListener('click', e => { const c = e.target.closest('[data-m]'); if (c) { sel = c.dataset.m; document.querySelector('.perr').textContent = ''; render(); } });
+$('opts').addEventListener('keydown', e => {
+  if (e.key !== 'Enter' && e.key !== ' ') return;
+  const c = e.target.closest('[data-m]'); if (!c) return;
+  e.preventDefault(); sel = c.dataset.m; document.querySelector('.perr').textContent = ''; render();
+});
+
+async function pay() {
+  const err = document.querySelector('.perr');
+  if (!sel) { err.textContent = 'Pilih metode pembayaran terlebih dahulu.'; return; }
+  const btns = document.querySelectorAll('.pay');
+  btns.forEach(b => { b.disabled = true; b.textContent = 'Memproses pesanan...'; });
+  err.textContent = '';
+  try {
+    const r = await fetch('api/create_order.php', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ guest, items: cart.map(i => ({ id: i.id, qty: i.qty })), address: ship, method: sel }) });
+    const d = await r.json();
+    if (r.status === 401) { location.href = 'checkout.html'; return; }
+    if (!r.ok) throw new Error(d.error || 'Order failed');
+    const order = { code: d.code, items: cart, totals: { subtotal: d.subtotal, shipping: d.shipping, total: d.total }, method: sel, guest: d.guest || guest, ship, status: d.status, queue: d.queue_no, est: d.est_ready, createdAt: new Date().toISOString() };
+    try { localStorage.setItem('tt_order', JSON.stringify(order)); localStorage.removeItem(TT.KEY); localStorage.setItem('tt_guest', JSON.stringify(order.guest)); }
+    catch (e) { throw new Error('Pesanan berhasil dibuat, tetapi ringkasan tidak dapat disimpan di browser. Simpan ID pesanan: ' + d.code); }
+    location.href = 'confirmation.html';
+  } catch (e) {
+    err.textContent = e.message;
+    btns.forEach(b => { b.disabled = false; b.textContent = sel ? 'Bayar ' + TT.idr(t.total) : 'Pilih metode pembayaran'; });
+  }
+}
+document.querySelectorAll('.pay').forEach(b => b.onclick = pay);
+render();
+})();
+</script>
+</body>
+</html>

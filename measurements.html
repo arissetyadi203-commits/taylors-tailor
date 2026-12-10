@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ukuran Anda | Taylor's Tailor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="assets/app.js"></script>
+<script src="assets/motion.js" defer></script>
+<script src="assets/i18n.js" defer></script>
+<style>
+.atelier-grid{background-image:linear-gradient(to right,rgba(146,125,95,.1) 1px,transparent 1px),linear-gradient(to bottom,rgba(146,125,95,.1) 1px,transparent 1px);background-size:20px 20px}
+#avatar path{transition:d .2s ease}
+</style>
+</head>
+<body class="antialiased pb-28 lg:pb-12">
+<header id="site-header"></header>
+
+<main class="max-w-7xl mx-auto px-5 md:px-10 py-8 md:py-12">
+  <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+    <div class="max-w-2xl">
+      <p class="text-xs uppercase tracking-[.2em] font-bold text-amber-800">Panduan ukuran · 5 menit</p>
+      <h1 class="font-display font-bold tracking-tight text-3xl md:text-5xl mt-2">Ukuran yang pas dimulai di sini.</h1>
+      <p class="text-stone-600 mt-3 leading-relaxed">Semua ukuran dalam sentimeter. Minta bantuan orang lain jika memungkinkan, gunakan pita ukur yang lentur, dan berdiri rileks. Isi 8 ukuran wajib agar tailor dapat memulai.</p>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+      <span id="draft-status" class="hidden text-xs font-medium text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-full px-3 py-1.5">Draft tersimpan otomatis</span>
+      <div class="inline-flex items-center gap-1.5 bg-white border border-stone-200 rounded-full p-1 text-xs">
+        <span class="px-2.5 text-stone-500 font-semibold">Panduan cepat:</span>
+        <button type="button" data-preset="S" class="rounded-full px-2.5 py-1 font-bold hover:bg-stone-100 cursor-pointer">S</button>
+        <button type="button" data-preset="M" class="rounded-full px-2.5 py-1 font-bold hover:bg-stone-100 cursor-pointer">M</button>
+        <button type="button" data-preset="L" class="rounded-full px-2.5 py-1 font-bold hover:bg-stone-100 cursor-pointer">L</button>
+      </div>
+    </div>
+  </div>
+
+  <details class="mt-5 max-w-2xl bg-amber-50/85 border border-amber-200 rounded-2xl p-4 text-sm">
+    <summary class="font-bold cursor-pointer text-amber-950">Tips mengukur dengan akurat</summary>
+    <ul class="mt-3 space-y-1.5 text-stone-700 list-disc pl-5"><li>Gunakan pakaian tipis dan pita ukur yang tidak melar.</li><li>Pita ukur menempel pada tubuh, tetapi jangan ditarik terlalu kencang.</li><li>Ukur dua kali. Masukkan angka dalam cm, boleh menggunakan desimal.</li><li>Ragu dengan ukuran? Simpan pesanan dulu dan minta bantuan tailor.</li></ul>
+  </details>
+
+  <form id="f" novalidate class="mt-8 grid grid-cols-1 lg:grid-cols-[1.15fr_.85fr] gap-6 items-start">
+    <div class="space-y-5">
+      <div class="bg-white rounded-2xl p-5 md:p-6 shadow-xs border border-stone-200/90 grid grid-cols-1 md:grid-cols-2 gap-4">
+        <p class="md:col-span-2 text-xs font-bold uppercase tracking-widest text-stone-500">Verifikasi pesanan</p>
+        <label class="block text-sm font-semibold">ID pesanan
+          <input id="code" placeholder="ID pesanan (TT-XXXXXX)" aria-label="ID pesanan" autocapitalize="characters" class="tt-field font-normal">
+        </label>
+        <label class="block text-sm font-semibold">Email saat checkout
+          <input id="email" type="email" placeholder="Email saat checkout" aria-label="Email saat checkout" class="tt-field font-normal">
+        </label>
+      </div>
+
+      <div id="section-tabs" class="flex flex-wrap gap-2" role="tablist" aria-label="Bagian pengukuran">
+        <button type="button" data-group="all" aria-selected="true" class="group-tab rounded-full px-4 py-2 text-xs font-bold bg-gray-900 text-white border border-gray-900 cursor-pointer">Semua</button>
+        <button type="button" data-group="torso" aria-selected="false" class="group-tab rounded-full px-4 py-2 text-xs font-bold bg-white text-stone-700 border border-stone-300 hover:border-gray-900 cursor-pointer">Atas &amp; torso</button>
+        <button type="button" data-group="arms" aria-selected="false" class="group-tab rounded-full px-4 py-2 text-xs font-bold bg-white text-stone-700 border border-stone-300 hover:border-gray-900 cursor-pointer">Lengan</button>
+        <button type="button" data-group="lower" aria-selected="false" class="group-tab rounded-full px-4 py-2 text-xs font-bold bg-white text-stone-700 border border-stone-300 hover:border-gray-900 cursor-pointer">Bawah</button>
+      </div>
+
+      <div id="upper" class="space-y-5"></div>
+      <div id="lower" class="bg-white rounded-2xl p-5 md:p-6 shadow-xs border border-stone-200/90" data-group-panel="lower"></div>
+
+      <aside class="grid grid-cols-1 md:grid-cols-[1.1fr_.9fr] gap-5 rounded-2xl border border-stone-200 bg-[#f3efe4] p-5 md:p-6">
+        <div>
+          <p class="text-xs font-bold uppercase tracking-widest text-amber-800">Ringkasan pengukuran</p>
+          <div class="mt-3 flex items-end justify-between gap-4">
+            <p class="font-display font-bold text-2xl"><span id="measurementCount" class="tabular-nums">0</span> dari 8 ukuran wajib</p>
+            <p id="measurementPercent" class="text-sm font-bold text-amber-800 tabular-nums">0%</p>
+          </div>
+          <div class="mt-3 h-2 overflow-hidden rounded-full bg-white"><div id="measurementProgress" class="h-full rounded-full bg-amber-500 transition-all duration-300" style="width:0%"></div></div>
+          <p id="measurementStatus" class="mt-3 text-sm text-stone-700">Isi ukuran wajib untuk menyiapkan pola awal tailor.</p>
+        </div>
+        <div class="md:border-l md:border-stone-300 md:pl-5">
+          <p class="text-xs font-bold uppercase tracking-widest text-stone-500">Sebelum mengirim</p>
+          <ul class="mt-3 space-y-2 text-sm text-stone-700">
+            <li id="review-fit">• Pastikan angka menggunakan satuan cm.</li>
+            <li id="review-relaxed">• Berdiri rileks; jangan menarik pita ukur.</li>
+            <li id="review-save">• Master tailor kami meninjau setiap profil ukuran sebelum kain dipotong.</li>
+          </ul>
+        </div>
+      </aside>
+
+      <p id="msg" role="alert" class="text-sm text-red-700 font-medium"></p>
+      <button class="hidden lg:block w-full bg-gray-900 text-white rounded-xl py-4 text-sm font-bold tracking-wide hover:bg-amber-800 cursor-pointer">Simpan ukuran</button>
+    </div>
+
+    <aside class="lg:sticky lg:top-24 overflow-hidden rounded-2xl border border-stone-200/90 bg-white p-5 md:p-6 shadow-xs">
+      <div class="rounded-2xl bg-[#f3efe4] atelier-grid border border-stone-200/80 p-4 text-center relative">
+        <div class="flex items-center justify-between gap-2">
+          <p class="text-xs font-bold uppercase tracking-widest text-amber-800">Pratinjau avatar</p>
+          <div class="flex gap-1 bg-white/90 border border-stone-200 rounded-full p-0.5" role="group" aria-label="Sudut pandang avatar">
+            <button type="button" data-avatar-view="front" aria-pressed="true" class="avatar-view rounded-full bg-gray-900 px-3.5 py-1 text-xs font-bold text-white cursor-pointer">Depan</button>
+            <button type="button" data-avatar-view="side" aria-pressed="false" class="avatar-view rounded-full bg-white px-3.5 py-1 text-xs font-bold text-stone-700 cursor-pointer">Samping</button>
+          </div>
+        </div>
+        <svg id="avatar" class="mx-auto mt-2 h-80 max-w-full" viewBox="0 0 260 500" role="img" aria-labelledby="avatarTitle avatarDescription">
+          <title id="avatarTitle">Pratinjau proporsi tubuh</title>
+          <desc id="avatarDescription">Ilustrasi tubuh berubah sesuai ukuran dan sudut pandang yang dipilih.</desc>
+          <defs>
+            <linearGradient id="mannequinCloth" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#37433b"/>
+              <stop offset="50%" stop-color="#47564c"/>
+              <stop offset="100%" stop-color="#323d36"/>
+            </linearGradient>
+            <linearGradient id="mannequinLimb" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#4b5a50"/>
+              <stop offset="100%" stop-color="#3a473f"/>
+            </linearGradient>
+          </defs>
+          <ellipse cx="130" cy="469" rx="68" ry="9" fill="#d9d1c2"></ellipse>
+          <path id="avatarArmLeft" fill="url(#mannequinLimb)"></path>
+          <path id="avatarArmRight" fill="url(#mannequinLimb)"></path>
+          <path id="avatarLegLeft" fill="#3a473f"></path>
+          <path id="avatarLegRight" fill="#46554b"></path>
+          <path id="avatarTorso" fill="url(#mannequinCloth)"></path>
+          <path id="avatarNeck" fill="#cfa07b"></path>
+          <path id="avatarHead" fill="#deb490"></path>
+          <path id="avatarHair" fill="#3d3028"></path>
+          <path id="avatarFaceDetail" fill="none" stroke="#8a5e48" stroke-width="1.5"></path>
+          <path id="avatarShirtSeam" fill="none" stroke="#a6b3a8" stroke-width="1.2" stroke-dasharray="3 3" opacity=".75"></path>
+          <path id="avatarFocusGuide" fill="none" stroke="#d97706" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="6 4"></path>
+          <g id="avatarFocusBadge" style="display:none">
+            <rect id="avatarBadgeBg" x="85" y="10" width="90" height="24" rx="12" fill="#242821"></rect>
+            <text id="avatarBadgeText" x="130" y="26" text-anchor="middle" fill="#fbbf24" font-size="11" font-weight="700" font-family="DM Sans, sans-serif"></text>
+          </g>
+        </svg>
+        <p id="avatarFocusText" aria-live="polite" class="min-h-5 text-xs font-semibold text-amber-900">Pilih kolom ukuran untuk menyorot bagian tubuh terkait.</p>
+        <p class="mt-1 text-[11px] leading-relaxed text-stone-500">Ilustrasi proporsi, bukan hasil fitting final. Setiap ukuran mengubah bagian avatar terkait.</p>
+      </div>
+
+      <div class="mt-5">
+        <h2 class="font-display text-lg font-bold">Perubahan ukuran Anda</h2>
+        <p class="mt-1 text-xs text-stone-600">Semua angka memperbarui bagian tubuh yang sesuai. Klik atau fokus ke kolom ukuran untuk melihat indikatornya pada avatar.</p>
+        <dl id="avatarReadings" class="mt-3 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-2 gap-2"></dl>
+        <p class="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900 leading-relaxed">Pratinjau ini hanya membantu memvisualisasikan proporsi. Tailor tetap menggunakan angka ukuran yang Anda kirim.</p>
+      </div>
+    </aside>
+  </form>
+
+  <div id="done" class="hidden mt-8 max-w-2xl bg-white rounded-2xl p-8 md:p-10 text-center border-2 border-amber-500 shadow-xs">
+    <h2 class="font-display font-bold text-3xl">Ukuran diterima.</h2>
+    <p class="text-stone-600 mt-2">Tailor kini dapat memulai prosesnya. Anda bisa mengirim ulang ukuran sampai tahap pengukuran ditandai selesai.</p>
+    <a id="tr" class="inline-block mt-6 bg-gray-900 text-white rounded-xl px-8 py-3.5 text-sm font-bold tracking-wide hover:bg-amber-800 cursor-pointer">Lacak pesanan</a>
+  </div>
+</main>
+<div class="lg:hidden fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur border-t border-stone-200 p-3 z-10" style="padding-bottom:max(.75rem,env(safe-area-inset-bottom))">
+  <button type="submit" form="f" class="w-full bg-gray-900 text-white rounded-xl py-3.5 text-sm font-bold tracking-wide cursor-pointer">Simpan ukuran</button>
+</div>
+
+<script>
+TT.siteHeader('measurements');
+const $ = id => document.getElementById(id);
+const DRAFT_KEY = 'tt_measure_draft';
+const PRESETS = {
+  S: { neck: 37, shoulder_width: 43, chest: 92, back_length: 43, sleeve_length: 60, bicep: 30, wrist: 16.5, waist: 76, hips: 93, inseam: 76, outseam: 100, thigh: 53 },
+  M: { neck: 39, shoulder_width: 46, chest: 100, back_length: 45, sleeve_length: 63, bicep: 33, wrist: 17.5, waist: 84, hips: 100, inseam: 79, outseam: 104, thigh: 58 },
+  L: { neck: 41.5, shoulder_width: 49, chest: 108, back_length: 47, sleeve_length: 65, bicep: 36, wrist: 18.5, waist: 93, hips: 108, inseam: 81, outseam: 107, thigh: 63 }
+};
+const TORSO = [
+  ['neck', 'Lingkar leher', 'Ukur di pangkal leher, sisakan ruang satu jari.', 25, 60, 1],
+  ['shoulder_width', 'Lebar bahu', 'Ukur dari ujung tulang bahu ke ujung lainnya.', 30, 70, 1],
+  ['chest', 'Lingkar dada', 'Ukur bagian terlebar dengan lengan rileks.', 60, 160, 1],
+  ['back_length', 'Panjang punggung', 'Dari pangkal leher ke pinggang mengikuti tulang belakang.', 30, 70, 1]
+];
+const ARMS = [
+  ['sleeve_length', 'Panjang lengan', 'Dari ujung bahu ke pergelangan, siku sedikit menekuk.', 40, 80, 1],
+  ['bicep', 'Lingkar lengan atas', 'Ukur bagian terlebar lengan atas.', 15, 60, 0],
+  ['wrist', 'Lingkar pergelangan', 'Ukur melingkari tulang pergelangan.', 10, 30, 0]
+];
+const L = [
+  ['waist', 'Lingkar pinggang', 'Ukur di pinggang alami, di atas pusar.', 50, 160, 1],
+  ['hips', 'Lingkar pinggul', 'Ukur bagian pinggul yang paling lebar.', 60, 170, 1],
+  ['inseam', 'Panjang kaki bagian dalam', 'Ukur dari selangkangan ke mata kaki.', 50, 100, 1],
+  ['outseam', 'Panjang kaki bagian luar', 'Ukur dari pinggang ke mata kaki.', 70, 130, 0],
+  ['thigh', 'Lingkar paha', 'Ukur bagian paha atas yang paling lebar.', 30, 90, 0]
+];
+const ALL = TORSO.concat(ARMS, L);
+const field = f => `<label class="block mt-3.5"><span class="flex items-center justify-between gap-2 text-sm font-semibold"><span>${f[1]}</span><span id="state_${f[0]}" class="text-xs ${f[5] ? 'text-amber-700 font-bold' : 'text-stone-400'}">${f[5] ? 'wajib' : 'opsional'}</span></span>
+  <span class="block text-xs text-stone-500 mt-0.5">${f[2]}</span>
+  <div class="relative mt-1"><input id="m_${f[0]}" type="number" step="0.1" min="${f[3]}" max="${f[4]}" inputmode="decimal" placeholder="${f[3]}–${f[4]}" class="tt-field !mt-0 pr-10 tabular-nums"><span class="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-stone-400">cm</span></div>
+  <span id="err_${f[0]}" class="block min-h-4 text-[11px] text-red-700 mt-1"></span></label>`;
+
+$('upper').innerHTML =
+  `<div class="bg-white rounded-2xl p-5 md:p-6 shadow-xs border border-stone-200/90" data-group-panel="torso">
+    <p class="text-[11px] font-bold uppercase tracking-[.18em] text-amber-800">01 · Atas &amp; torso</p>
+    <h2 class="font-display font-bold text-2xl mt-1">Tubuh bagian atas</h2>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4">${TORSO.map(field).join('')}</div>
+  </div>
+  <div class="bg-white rounded-2xl p-5 md:p-6 shadow-xs border border-stone-200/90" data-group-panel="arms">
+    <p class="text-[11px] font-bold uppercase tracking-[.18em] text-amber-800">02 · Lengan</p>
+    <h2 class="font-display font-bold text-2xl mt-1">Lengan</h2>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4">${ARMS.map(field).join('')}</div>
+  </div>`;
+$('lower').innerHTML = `<p class="text-[11px] font-bold uppercase tracking-[.18em] text-amber-800">03 · Bawah</p><h2 class="font-display font-bold text-2xl mt-1">Tubuh bagian bawah</h2><div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4">${L.map(field).join('')}</div>`;
+
+const requiredFields = ALL.filter(f => f[5]);
+let avatarView = 'front';
+let activeAvatarField = '';
+$('avatarReadings').innerHTML = ALL.map(f =>
+  `<div id="readingCard_${f[0]}" class="rounded-xl bg-stone-50 border border-stone-200/70 px-3 py-2 transition-colors"><dt class="text-[11px] font-semibold text-stone-500 truncate">${f[1]}</dt><dd id="avatarValue_${f[0]}" class="mt-0.5 text-sm font-bold text-[#242821] tabular-nums">— cm</dd></div>`
+).join('');
+
+function validateField(f) {
+  const input = $('m_' + f[0]);
+  const state = $('state_' + f[0]);
+  const errEl = $('err_' + f[0]);
+  const raw = input.value.trim();
+  input.classList.remove('is-valid', 'is-invalid');
+  errEl.textContent = '';
+  if (!raw) {
+    state.className = `text-xs ${f[5] ? 'text-amber-700 font-bold' : 'text-stone-400'}`;
+    state.textContent = f[5] ? 'wajib' : 'opsional';
+    return;
+  }
+  const v = parseFloat(raw);
+  if (Number.isNaN(v) || v < f[3] || v > f[4]) {
+    input.classList.add('is-invalid');
+    state.className = 'text-xs text-red-700 font-bold';
+    state.textContent = `${f[3]}–${f[4]} cm`;
+    errEl.textContent = `${f[1]} harus antara ${f[3]} dan ${f[4]} cm.`;
+  } else {
+    input.classList.add('is-valid');
+    state.className = 'text-xs text-emerald-700 font-bold';
+    state.textContent = '✓ valid';
+  }
+}
+
+function saveDraft() {
+  const draft = {};
+  ALL.forEach(f => { const v = $('m_' + f[0]).value.trim(); if (v) draft[f[0]] = v; });
+  try {
+    if (Object.keys(draft).length) {
+      localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+      $('draft-status').classList.remove('hidden');
+    } else {
+      localStorage.removeItem(DRAFT_KEY);
+      $('draft-status').classList.add('hidden');
+    }
+  } catch (e) {}
+}
+
+function loadDraft() {
+  try {
+    const draft = JSON.parse(localStorage.getItem(DRAFT_KEY) || '{}');
+    let hasAny = false;
+    ALL.forEach(f => {
+      if (draft[f[0]] !== undefined && draft[f[0]] !== '') {
+        $('m_' + f[0]).value = draft[f[0]];
+        validateField(f);
+        hasAny = true;
+      }
+    });
+    if (hasAny) $('draft-status').classList.remove('hidden');
+  } catch (e) {}
+}
+
+function avatarValue(field) {
+  const definition = ALL.find(item => item[0] === field);
+  const raw = $('m_' + field).value.trim();
+  if (!raw || Number.isNaN(Number(raw))) return (definition[3] + definition[4]) / 2;
+  return Math.max(definition[3], Math.min(definition[4], Number(raw)));
+}
+const avatarRatio = (field, min, max) => (avatarValue(field) - min) / (max - min);
+function avatarArmPath(center, shoulder, armWidth, wristWidth, elbowY, wristY, sign) {
+  const outer = shoulder + armWidth;
+  const inner = shoulder - armWidth * 0.28;
+  const wristOuter = shoulder + wristWidth;
+  const wristInner = shoulder - wristWidth;
+  const x = value => center + sign * value;
+  return `M${x(shoulder)} 86
+    C${x(shoulder + 4)} 103 ${x(outer + 2)} ${elbowY - 18} ${x(outer)} ${elbowY}
+    L${x(wristOuter)} ${wristY - 8} Q${x(wristOuter)} ${wristY + 1} ${x(wristInner)} ${wristY + 3}
+    L${x(wristInner - 1)} ${wristY - 8} L${x(inner)} ${elbowY}
+    C${x(inner - 3)} ${elbowY - 21} ${x(shoulder - 5)} 103 ${x(shoulder)} 86 Z`;
+}
+function avatarLegPath(center, hipWidth, thighWidth, crotchY, ankleY, sign, offset) {
+  const base = center + offset;
+  const x = value => base + sign * value;
+  return `M${x(hipWidth * 0.82)} ${crotchY - 34}
+    Q${x(hipWidth)} ${crotchY - 12} ${x(thighWidth)} ${crotchY}
+    L${x(thighWidth * 0.72)} ${ankleY - 15}
+    Q${x(11)} ${ankleY - 5} ${x(10)} ${ankleY + 1}
+    L${x(30)} ${ankleY + 12} Q${x(26)} ${ankleY + 16} ${x(8)} ${ankleY + 13}
+    L${x(8)} ${ankleY - 16} Q${x(14)} ${crotchY - 42} ${x(7)} ${crotchY - 34} Z`;
+}
+function avatarFocusPath(field, d) {
+  const c = d.center;
+  const sign = avatarView === 'side' ? 1 : -1;
+  const paths = {
+    neck: [`M${c - d.neckWidth} 68 Q${c} 61 ${c + d.neckWidth} 68`, 44],
+    shoulder_width: [`M${c - d.shoulder} 85 L${c + d.shoulder} 85`, 62],
+    chest: [`M${c - d.chest} 127 L${c + d.chest} 127`, 104],
+    sleeve_length: [`M${c + sign * d.shoulder} 88 L${c + sign * (d.shoulder + d.wristWidth)} ${d.wristY}`, 150],
+    back_length: [`M${c} 86 L${c} ${d.waistY}`, 130],
+    bicep: [`M${c + sign * (d.shoulder - d.armWidth)} ${d.elbowY - 26} L${c + sign * (d.shoulder + d.armWidth)} ${d.elbowY - 26}`, d.elbowY - 50],
+    wrist: [`M${c + sign * (d.shoulder - d.wristWidth)} ${d.wristY} L${c + sign * (d.shoulder + d.wristWidth)} ${d.wristY}`, d.wristY - 26],
+    waist: [`M${c - d.waist} ${d.waistY} L${c + d.waist} ${d.waistY}`, d.waistY - 26],
+    hips: [`M${c - d.hips} ${d.hipY} L${c + d.hips} ${d.hipY}`, d.hipY - 26],
+    inseam: [`M${c + 5} ${d.crotchY} L${c + 5} ${d.ankleY}`, (d.crotchY + d.ankleY) / 2],
+    outseam: [`M${c + d.hips} ${d.hipY} L${c + d.thighWidth + 8} ${d.ankleY}`, (d.hipY + d.ankleY) / 2],
+    thigh: [`M${c - d.thighWidth} ${d.crotchY - 20} L${c + d.thighWidth} ${d.crotchY - 20}`, d.crotchY - 46]
+  };
+  const entry = paths[field];
+  $('avatarFocusGuide').setAttribute('d', entry ? entry[0] : '');
+  const badge = $('avatarFocusBadge');
+  if (entry) {
+    const raw = $('m_' + field).value.trim();
+    const label = raw && !Number.isNaN(Number(raw)) ? `${Number(raw)} cm` : `${avatarValue(field).toFixed(1)} cm`;
+    const by = Math.max(8, Math.min(460, entry[1]));
+    $('avatarBadgeBg').setAttribute('y', String(by));
+    $('avatarBadgeText').setAttribute('y', String(by + 16));
+    $('avatarBadgeText').textContent = label;
+    badge.style.display = 'inline';
+  } else {
+    badge.style.display = 'none';
+  }
+}
+function updateAvatar() {
+  const center = 130;
+  const side = avatarView === 'side';
+  const dimensions = {
+    center,
+    neckWidth: 6 + avatarRatio('neck', 25, 60) * 6,
+    shoulder: (side ? 21 : 39) + avatarRatio('shoulder_width', 30, 70) * (side ? 10 : 15),
+    chest: (side ? 22 : 39) + avatarRatio('chest', 60, 160) * (side ? 14 : 23),
+    waist: (side ? 15 : 27) + avatarRatio('waist', 50, 160) * (side ? 12 : 19),
+    hips: (side ? 20 : 34) + avatarRatio('hips', 60, 170) * (side ? 14 : 22),
+    armWidth: 8 + avatarRatio('bicep', 15, 60) * 9,
+    wristWidth: 4 + avatarRatio('wrist', 10, 30) * 5,
+    thighWidth: (side ? 17 : 22) + avatarRatio('thigh', 30, 90) * (side ? 11 : 16),
+    waistY: 174 + avatarRatio('back_length', 30, 70) * 40,
+    wristY: 100 + avatarValue('sleeve_length') * 2.15,
+    ankleY: 405 + (avatarValue('outseam') - 70) * 0.95
+  };
+  dimensions.elbowY = 100 + avatarValue('sleeve_length') * 1.35;
+  dimensions.hipY = dimensions.waistY + 34;
+  dimensions.crotchY = dimensions.hipY + 43 - (avatarValue('inseam') - 75) * 0.45;
+  $('avatar').setAttribute('aria-label', side ? 'Avatar tampak dari samping' : 'Avatar tampak dari depan');
+  $('avatarArmRight').setAttribute('d', avatarArmPath(center, dimensions.shoulder, dimensions.armWidth, dimensions.wristWidth, dimensions.elbowY, dimensions.wristY, 1));
+  $('avatarArmLeft').setAttribute('d', avatarArmPath(center, dimensions.shoulder, dimensions.armWidth, dimensions.wristWidth, dimensions.elbowY, dimensions.wristY, -1));
+  const shoulder = dimensions.shoulder, chest = dimensions.chest, waist = dimensions.waist, hips = dimensions.hips;
+  $('avatarTorso').setAttribute('d', `M${center - shoulder} 84
+    Q${center - shoulder + 8} 78 ${center - dimensions.neckWidth} 83
+    L${center - dimensions.neckWidth} 96
+    Q${center - chest} 99 ${center - chest} 119
+    L${center - chest} 145
+    C${center - chest} 163 ${center - waist} ${dimensions.waistY - 16} ${center - waist} ${dimensions.waistY}
+    Q${center - waist} ${dimensions.waistY + 17} ${center - hips} ${dimensions.hipY}
+    L${center - hips * 0.88} ${dimensions.crotchY - 34}
+    Q${center} ${dimensions.crotchY - 20} ${center + hips * 0.88} ${dimensions.crotchY - 34}
+    L${center + hips} ${dimensions.hipY}
+    Q${center + waist} ${dimensions.waistY + 17} ${center + waist} ${dimensions.waistY}
+    C${center + waist} ${dimensions.waistY - 16} ${center + chest} 163 ${center + chest} 145
+    L${center + chest} 119 Q${center + chest} 99 ${center + dimensions.neckWidth} 96
+    L${center + dimensions.neckWidth} 83 Q${center + shoulder - 8} 78 ${center + shoulder} 84 Z`);
+  $('avatarNeck').setAttribute('d', `M${center - dimensions.neckWidth} 58 Q${center} 64 ${center + dimensions.neckWidth} 58 L${center + dimensions.neckWidth} 90 Q${center} 97 ${center - dimensions.neckWidth} 90 Z`);
+  $('avatarHead').setAttribute('d', side
+    ? `M${center - 14} 25 Q${center - 12} 10 ${center + 5} 13 Q${center + 21} 16 ${center + 17} 31 L${center + 27} 39 L${center + 17} 44 Q${center + 16} 59 ${center + 3} 62 L${center - 10} 58 Q${center - 17} 48 ${center - 14} 25 Z`
+    : `M${center} 12 C${center + 16} 12 ${center + 22} 25 ${center + 19} 41 Q${center + 18} 57 ${center} 63 Q${center - 18} 57 ${center - 19} 41 C${center - 22} 25 ${center - 16} 12 ${center} 12 Z`);
+  $('avatarHair').setAttribute('d', side
+    ? `M${center - 14} 31 Q${center - 18} 12 ${center + 4} 11 Q${center + 22} 13 ${center + 17} 31 L${center + 9} 26 Q${center - 2} 31 ${center - 12} 27 Z`
+    : `M${center - 19} 36 Q${center - 22} 10 ${center} 10 Q${center + 22} 10 ${center + 19} 36 L${center + 13} 29 Q${center} 20 ${center - 13} 30 Z`);
+  $('avatarFaceDetail').setAttribute('d', side ? `M${center + 15} 36 l4 1 M${center + 20} 42 q-3 2 -6 1` : `M${center - 8} 39 l2 0 M${center + 6} 39 l2 0 M${center - 4} 49 q4 3 8 0`);
+  $('avatarShirtSeam').setAttribute('d', `M${center} 90 L${center} ${dimensions.waistY} M${center - chest * 0.55} 92 Q${center - waist * 0.52} ${dimensions.waistY - 22} ${center - hips * 0.5} ${dimensions.hipY} M${center + chest * 0.55} 92 Q${center + waist * 0.52} ${dimensions.waistY - 22} ${center + hips * 0.5} ${dimensions.hipY} M${center - waist + 2} ${dimensions.waistY} L${center + waist - 2} ${dimensions.waistY}`);
+  if (side) {
+    $('avatarArmRight').setAttribute('d', avatarArmPath(center + 3, dimensions.shoulder, dimensions.armWidth * 0.78, dimensions.wristWidth * 0.8, dimensions.elbowY, dimensions.wristY, 1));
+    $('avatarTorso').setAttribute('d', `M${center - shoulder * 0.7} 84 Q${center - shoulder * 0.8} 93 ${center - chest * 0.45} 111
+      Q${center - chest * 0.4} 139 ${center - waist * 0.55} ${dimensions.waistY}
+      Q${center - waist * 0.6} ${dimensions.waistY + 22} ${center - hips * 0.62} ${dimensions.hipY}
+      L${center - hips * 0.5} ${dimensions.crotchY - 34} Q${center} ${dimensions.crotchY - 17} ${center + hips} ${dimensions.crotchY - 33}
+      L${center + hips} ${dimensions.hipY} Q${center + waist * 0.8} ${dimensions.waistY + 20} ${center + waist} ${dimensions.waistY}
+      Q${center + chest * 1.08} 139 ${center + chest * 0.86} 114
+      Q${center + shoulder * 0.9} 91 ${center + shoulder * 0.6} 84 Z`);
+    $('avatarShirtSeam').setAttribute('d', `M${center + 5} 97 Q${center + 10} 150 ${center + 7} ${dimensions.waistY} M${center - waist * 0.5} ${dimensions.waistY} L${center + waist * 0.95} ${dimensions.waistY}`);
+  }
+  $('avatarFaceDetail').setAttribute('display', side ? 'inline' : 'none');
+  $('avatarArmLeft').setAttribute('display', side ? 'none' : 'inline');
+  $('avatarLegLeft').setAttribute('d', avatarLegPath(center, side ? dimensions.hips * 0.7 : dimensions.hips, dimensions.thighWidth * (side ? 0.8 : 1), dimensions.crotchY, dimensions.ankleY, -1, side ? -4 : 0));
+  $('avatarLegRight').setAttribute('d', avatarLegPath(center, side ? dimensions.hips * 0.7 : dimensions.hips, dimensions.thighWidth * (side ? 0.8 : 1), dimensions.crotchY, dimensions.ankleY, 1, side ? 4 : 0));
+  ALL.forEach(f => {
+    const raw = $('m_' + f[0]).value.trim();
+    $('avatarValue_' + f[0]).textContent = raw && !Number.isNaN(Number(raw)) ? Number(raw) + ' cm' : '— cm';
+    const card = $('readingCard_' + f[0]);
+    if (card) {
+      card.classList.toggle('border-amber-500', activeAvatarField === f[0]);
+      card.classList.toggle('bg-amber-50/70', activeAvatarField === f[0]);
+    }
+  });
+  avatarFocusPath(activeAvatarField, dimensions);
+}
+function setAvatarFocus(field) {
+  activeAvatarField = field;
+  const definition = ALL.find(item => item[0] === field);
+  $('avatarFocusText').textContent = definition ? 'Bagian avatar: ' + definition[1] : 'Pilih kolom ukuran untuk menyorot bagian tubuh terkait.';
+  updateAvatar();
+}
+function updateMeasurementReview() {
+  const filled = requiredFields.filter(f => {
+    const input = $('m_' + f[0]);
+    const value = parseFloat(input.value);
+    return input.value.trim() && !Number.isNaN(value) && value >= f[3] && value <= f[4];
+  }).length;
+  const percent = Math.round((filled / requiredFields.length) * 100);
+  $('measurementCount').textContent = filled;
+  $('measurementPercent').textContent = percent + '%';
+  $('measurementProgress').style.width = percent + '%';
+  $('measurementStatus').textContent = filled === requiredFields.length
+    ? 'Ukuran wajib sudah lengkap dan siap ditinjau sebelum dikirim.'
+    : (requiredFields.length - filled) + ' ukuran wajib lagi untuk melengkapi pengukuran.';
+}
+ALL.forEach(f => {
+  const input = $('m_' + f[0]);
+  input.addEventListener('focus', () => setAvatarFocus(f[0]));
+  input.addEventListener('input', () => {
+    validateField(f);
+    saveDraft();
+    updateMeasurementReview();
+    setAvatarFocus(f[0]);
+  });
+});
+
+document.getElementById('section-tabs').addEventListener('click', e => {
+  const btn = e.target.closest('.group-tab');
+  if (!btn) return;
+  const g = btn.dataset.group;
+  document.querySelectorAll('.group-tab').forEach(b => {
+    const active = b === btn;
+    b.setAttribute('aria-selected', String(active));
+    b.className = active
+      ? 'group-tab rounded-full px-4 py-2 text-xs font-bold bg-gray-900 text-white border border-gray-900 cursor-pointer'
+      : 'group-tab rounded-full px-4 py-2 text-xs font-bold bg-white text-stone-700 border border-stone-300 hover:border-gray-900 cursor-pointer';
+  });
+  document.querySelectorAll('[data-group-panel]').forEach(p => {
+    p.classList.toggle('hidden', g !== 'all' && p.dataset.groupPanel !== g);
+  });
+});
+
+document.querySelectorAll('[data-preset]').forEach(btn => btn.addEventListener('click', () => {
+  const vals = PRESETS[btn.dataset.preset];
+  if (!vals) return;
+  ALL.forEach(f => {
+    if (vals[f[0]] !== undefined) {
+      $('m_' + f[0]).value = vals[f[0]];
+      validateField(f);
+    }
+  });
+  saveDraft();
+  updateMeasurementReview();
+  setAvatarFocus('chest');
+}));
+
+document.querySelectorAll('.avatar-view').forEach(button => button.addEventListener('click', () => {
+  avatarView = button.dataset.avatarView;
+  document.querySelectorAll('.avatar-view').forEach(viewButton => {
+    const selected = viewButton === button;
+    viewButton.setAttribute('aria-pressed', String(selected));
+    viewButton.classList.toggle('bg-gray-900', selected);
+    viewButton.classList.toggle('text-white', selected);
+    viewButton.classList.toggle('bg-white', !selected);
+    viewButton.classList.toggle('text-stone-700', !selected);
+  });
+  updateAvatar();
+}));
+
+loadDraft();
+updateMeasurementReview();
+updateAvatar();
+
+const q = new URLSearchParams(location.search);
+$('code').value = q.get('code') || '';
+try { const g = JSON.parse(localStorage.getItem('tt_guest')); if (g && g.email) $('email').value = g.email; } catch (e) {}
+
+$('f').addEventListener('submit', async e => {
+  e.preventDefault(); $('msg').textContent = '';
+  const m = {};
+  for (const f of ALL) {
+    const raw = $('m_' + f[0]).value.trim();
+    if (!raw) { if (f[5]) return $('msg').textContent = f[1] + ' wajib diisi.'; continue; }
+    const v = parseFloat(raw);
+    if (isNaN(v) || v < f[3] || v > f[4]) return $('msg').textContent = f[1] + ' harus antara ' + f[3] + ' dan ' + f[4] + ' cm.';
+    m[f[0]] = v;
+  }
+  if (!$('code').value.trim() || !$('email').value.trim()) return $('msg').textContent = 'Masukkan ID pesanan dan email Anda.';
+  try {
+    const r = await fetch('api/save_measurements.php', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code: $('code').value.trim(), email: $('email').value.trim(), m }) });
+    const d = await r.json();
+    if (!r.ok) return $('msg').textContent = d.error || 'Ukuran belum dapat disimpan.';
+    try { localStorage.removeItem(DRAFT_KEY); } catch (ex) {}
+    $('f').classList.add('hidden'); $('done').classList.remove('hidden');
+    $('tr').href = 'track.html?code=' + encodeURIComponent($('code').value.trim());
+  } catch (x) { $('msg').textContent = 'Tidak dapat terhubung ke server. Coba lagi.'; }
+});
+</script>
+</body>
+</html>

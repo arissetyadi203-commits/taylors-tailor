@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lacak Pesanan | Taylor's Tailor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="assets/app.js"></script>
+<script src="assets/motion.js" defer></script>
+<script src="assets/i18n.js" defer></script>
+</head>
+<body class="antialiased pb-14">
+<header id="site-header"></header>
+
+<main class="max-w-4xl mx-auto px-5 md:px-10 py-8 md:py-12">
+  <p class="text-xs uppercase tracking-[.2em] font-bold text-amber-800">Pembaruan pesanan</p>
+  <h1 class="font-display font-bold tracking-tight text-3xl md:text-5xl mt-2">Perjalanan busana Anda.</h1>
+  <p class="text-stone-600 mt-2 mb-6">Masukkan ID pesanan dan email yang digunakan saat checkout.</p>
+
+  <form id="f" class="bg-white rounded-2xl p-5 md:p-6 shadow-xs border border-stone-200/90 grid grid-cols-1 md:grid-cols-[1fr_1fr_auto] gap-3.5 items-end">
+    <label class="block text-xs font-semibold text-stone-600">ID pesanan
+      <input id="code" placeholder="ID pesanan (TT-XXXXXX)" aria-label="ID pesanan" autocapitalize="characters" class="tt-field font-normal">
+    </label>
+    <label class="block text-xs font-semibold text-stone-600">Email saat checkout
+      <input id="email" type="email" placeholder="Email saat checkout" aria-label="Email saat checkout" class="tt-field font-normal">
+    </label>
+    <button class="bg-gray-900 text-white rounded-xl px-7 py-3 text-sm font-bold tracking-wide hover:bg-amber-800 cursor-pointer">Lacak</button>
+    <p id="err" role="alert" class="md:col-span-3 text-sm text-red-700"></p>
+  </form>
+
+  <div id="empty-track" class="mt-6 rounded-2xl border border-dashed border-stone-300 bg-white/75 p-10 text-center">
+    <p class="font-display text-2xl text-[#242821]">Belum ada data yang dicari.</p>
+    <p class="text-sm text-stone-600 mt-2 max-w-md mx-auto leading-relaxed">Masukkan ID pesanan dan email checkout Anda di atas untuk melihat progres jahitan secara langsung.</p>
+  </div>
+
+  <div id="res" class="mt-6 grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+</main>
+
+<script>
+TT.siteHeader('track');
+const $ = id => document.getElementById(id);
+const LABEL = { in_production: 'Sedang dijahit', ready_to_ship: 'Siap dikirim', shipped: 'Dalam pengiriman', paid: 'Pembayaran diterima', pending_payment: 'Menunggu pembayaran', completed: 'Terkirim', cancelled: 'Dibatalkan' };
+const STAGES = {
+  measure: { title: 'Pengukuran', desc: 'Verifikasi profil ukuran tubuh oleh master tailor.' },
+  cut: { title: 'Pemotongan', desc: 'Pembuatan pola khusus dan pemotongan kain.' },
+  sew: { title: 'Penjahitan', desc: 'Perakitan struktur dan jahitan utama busana.' },
+  fitting: { title: 'Pengepasan', desc: 'Pemeriksaan proporsi, jatuhnya kain, dan detail.' },
+  finishing: { title: 'Finishing', desc: 'Penyelesaian akhir, setrika uap, dan kontrol kualitas.' }
+};
+const q = new URLSearchParams(location.search);
+$('code').value = q.get('code') || '';
+try { const g = JSON.parse(localStorage.getItem('tt_guest')); if (g && g.email) $('email').value = g.email; } catch (e) {}
+
+async function go() {
+  $('err').textContent = ''; $('res').innerHTML = '';
+  await TT.ready;
+  const code = $('code').value.trim(), email = $('email').value.trim();
+  if (!code || !email) { $('err').textContent = 'Masukkan ID pesanan dan email Anda.'; return; }
+  $('empty-track').classList.add('hidden');
+  try {
+    const r = await fetch('api/track.php?code=' + encodeURIComponent(code) + '&email=' + encodeURIComponent(email));
+    const d = await r.json();
+    if (!r.ok) { $('err').textContent = d.error || 'Pesanan tidak ditemukan.'; $('empty-track').classList.remove('hidden'); return; }
+    const createdStr = d.created ? new Date(d.created.replace(' ', 'T')).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
+    const estStr = d.est_ready ? new Date(d.est_ready + 'T00:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
+    $('res').innerHTML = `
+      <div class="md:col-span-2 bg-[#242821] text-white rounded-2xl p-6 md:p-7 shadow-xs">
+        <div class="flex flex-wrap justify-between gap-4 items-start">
+          <div>
+            <p class="text-xs font-bold uppercase tracking-widest text-amber-400">Pesanan</p>
+            <p class="font-display font-bold text-3xl md:text-4xl mt-1 tabular-nums">${TT.esc(d.code)}</p>
+            ${d.queue_no ? `<p class="text-sm text-stone-300 mt-1.5">Antrean #${String(d.queue_no).padStart(3, '0')} · ${d.ahead} pesanan di depan · estimasi ${estStr}</p>` : ''}
+          </div>
+          <span class="bg-amber-500 text-[#181b16] rounded-full px-4 py-1.5 text-xs sm:text-sm font-bold">${TT.esc(LABEL[d.status] || d.status)}</span>
+        </div>
+        <div class="mt-5 pt-4 border-t border-white/10 grid grid-cols-2 sm:grid-cols-3 gap-4 text-xs">
+          <div><p class="text-stone-400">Tanggal pesanan</p><p class="font-semibold text-white mt-0.5">${createdStr}</p></div>
+          <div><p class="text-stone-400">Total transaksi</p><p class="font-semibold text-white mt-0.5 tabular-nums">${TT.idr(d.total)}</p></div>
+          <div><p class="text-stone-400">Estimasi selesai</p><p class="font-semibold text-amber-300 mt-0.5">${estStr}</p></div>
+        </div>
+      </div>` +
+      (d.has_measurements ? '' : `<a href="measurements.html?code=${encodeURIComponent(d.code)}" class="md:col-span-2 bg-amber-50 border-2 border-amber-500 rounded-2xl p-5 hover:bg-amber-100/70 transition-colors cursor-pointer flex items-center justify-between gap-4 shadow-xs"><div><b class="font-display text-xl text-[#242821]">Ukuran Anda masih kami perlukan.</b><span class="block text-sm text-stone-700 mt-1">Pemotongan tidak dapat dimulai sebelum ukuran diterima. Klik di sini untuk menambahkannya.</span></div><span aria-hidden="true" class="shrink-0 w-9 h-9 rounded-full bg-amber-500 text-[#181b16] grid place-items-center font-bold">→</span></a>`) +
+      d.items.map(it => {
+        const p = TT.products.find(x => Number(x.id) === Number(it.product_id) || x.englishName === it.name || x.name === it.name);
+        const stages = it.stages || [];
+        return `<div class="bg-white rounded-2xl p-5 md:p-6 border border-stone-200/90 shadow-xs">
+          <div class="flex items-baseline justify-between gap-2 border-b border-stone-100 pb-3.5">
+            <h3 class="font-display font-bold text-lg text-[#242821]">${TT.esc(p ? p.name : it.name)}</h3>
+            <span class="text-xs font-bold rounded-full bg-stone-100 text-stone-700 px-2.5 py-1 tabular-nums">×${it.qty}</span>
+          </div>
+          <ol class="mt-4 relative">${stages.map((s, idx) => {
+            const meta = STAGES[s.stage] || { title: s.stage, desc: '' };
+            const done = s.status === 'done', active = s.status === 'in_progress';
+            const last = idx === stages.length - 1;
+            return `<li class="relative pl-7 ${last ? '' : 'pb-4'}">
+              ${last ? '' : `<span aria-hidden="true" class="absolute left-[7px] top-4 bottom-0 w-px ${done ? 'bg-amber-500' : 'bg-stone-200'}"></span>`}
+              <span aria-hidden="true" class="absolute left-0 top-1 w-4 h-4 rounded-full grid place-items-center text-[9px] font-bold ${done ? 'bg-amber-600 text-white' : active ? 'bg-[#242821] ring-4 ring-amber-100 text-white' : 'bg-stone-200 text-stone-400'}">${done ? '✓' : ''}</span>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-sm ${done || active ? 'font-semibold text-[#242821]' : 'text-stone-400'}">${TT.esc(meta.title)}</span>
+                <span class="text-[11px] rounded-full px-2.5 py-0.5 ${done ? 'bg-amber-50 text-amber-800 font-semibold' : active ? 'bg-[#242821] text-white font-bold' : 'text-stone-400'}">${done ? 'Selesai' : active ? 'Sedang dikerjakan' : 'Berikutnya'}</span>
+              </div>
+              ${active && meta.desc ? `<p class="text-xs text-stone-500 mt-1">${TT.esc(meta.desc)}</p>` : ''}
+            </li>`;
+          }).join('')}</ol>
+        </div>`;
+      }).join('');
+  } catch (e) { $('err').textContent = 'Tidak dapat terhubung ke server. Coba lagi.'; }
+}
+$('f').addEventListener('submit', e => { e.preventDefault(); go(); });
+if ($('code').value && $('email').value) go();
+</script>
+</body>
+</html>
