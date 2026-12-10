@@ -1,0 +1,259 @@
+{
+  "info": {
+    "name": "Taylor's Tailor Apps — REST API Validation (TTA-16)",
+    "_postman_id": "7e1b9a3d-4f6a-4c8d-9b2e-112233445566",
+    "description": "Koleksi Postman untuk memvalidasi seluruh endpoint API Taylor's Tailor (TTA-16) beserta guard keamanan .htaccess.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost/taylors-tailor", "type": "string" },
+    { "key": "testEmail", "value": "qa-postman@example.invalid", "type": "string" },
+    { "key": "orderCode", "value": "", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "1. GET Public Config",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+              "const json = pm.response.json();",
+              "pm.test('Expose public flags only', () => {",
+              "  pm.expect(json).to.have.keys(['app_env', 'demo_mode', 'shipping_fee', 'daily_capacity']);",
+              "  pm.expect(json).to.not.have.property('db_pass');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/config.php"
+      }
+    },
+    {
+      "name": "2. GET Catalog Products",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+              "const json = pm.response.json();",
+              "pm.test('Products array present with lead_days', () => {",
+              "  pm.expect(json.products).to.be.an('array').that.is.not.empty;",
+              "  pm.expect(json.products[0]).to.include.keys(['id', 'name', 'category', 'price', 'lead_days', 'image']);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/products.php"
+      }
+    },
+    {
+      "name": "3. GET Queue & ETA Estimate",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+              "const json = pm.response.json();",
+              "pm.test('Returns ahead, days, and ISO date', () => {",
+              "  pm.expect(json).to.include.keys(['ahead', 'days', 'date']);",
+              "  pm.expect(json.days).to.be.a('number').above(0);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/estimate.php?ids=1,2,3"
+      }
+    },
+    {
+      "name": "4. GET Auth Current User (me)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+              "pm.test('Has user key', () => pm.expect(pm.response.json()).to.have.property('user'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/auth.php?action=me"
+      }
+    },
+    {
+      "name": "5. POST Create Order (Invalid Empty Payload -> 422)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Rejects invalid payload with 422', () => pm.response.to.have.status(422));",
+              "pm.test('Returns error message', () => pm.expect(pm.response.json()).to.have.property('error'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{}" },
+        "url": "{{baseUrl}}/api/create_order.php"
+      }
+    },
+    {
+      "name": "6. POST Create Order (Valid Guest Checkout)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+              "const json = pm.response.json();",
+              "pm.test('Order code generated and server calculated totals', () => {",
+              "  pm.expect(json.code).to.match(/^TT-[A-Z0-9]{6}$/);",
+              "  pm.expect(json.total).to.equal(json.subtotal + json.shipping);",
+              "});",
+              "pm.collectionVariables.set('orderCode', json.code);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"guest\": { \"name\": \"Postman QA Test\", \"email\": \"{{testEmail}}\", \"phone\": \"081234567890\" },\n  \"address\": { \"street\": \"Jl. Uji Postman No. 1\", \"city\": \"Jakarta\", \"label\": \"Kantor\" },\n  \"items\": [{ \"id\": 1, \"qty\": 1 }],\n  \"method\": \"qris\"\n}"
+        },
+        "url": "{{baseUrl}}/api/create_order.php"
+      }
+    },
+    {
+      "name": "7. POST Save Measurements (Out-of-Range -> 422)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Rejects out-of-range neck=10 with 422', () => pm.response.to.have.status(422));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"code\": \"{{orderCode}}\",\n  \"email\": \"{{testEmail}}\",\n  \"m\": { \"neck\": 10, \"shoulder_width\": 45, \"chest\": 98, \"sleeve_length\": 62, \"back_length\": 70, \"waist\": 84, \"hips\": 96, \"inseam\": 78 }\n}"
+        },
+        "url": "{{baseUrl}}/api/save_measurements.php"
+      }
+    },
+    {
+      "name": "8. POST Save Measurements (Valid 8 Required Fields)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+              "pm.test('Saved ok=true', () => pm.expect(pm.response.json().ok).to.eql(true));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"code\": \"{{orderCode}}\",\n  \"email\": \"{{testEmail}}\",\n  \"m\": { \"neck\": 39, \"shoulder_width\": 45, \"chest\": 98, \"sleeve_length\": 62, \"back_length\": 70, \"waist\": 84, \"hips\": 96, \"inseam\": 78 }\n}"
+        },
+        "url": "{{baseUrl}}/api/save_measurements.php"
+      }
+    },
+    {
+      "name": "9. GET Track Order (Valid Order + Email)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+              "const json = pm.response.json();",
+              "pm.test('Has measurements and 5 production stages', () => {",
+              "  pm.expect(json.has_measurements).to.eql(true);",
+              "  pm.expect(json.items[0].stages).to.have.lengthOf(5);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/track.php?code={{orderCode}}&email={{testEmail}}"
+      }
+    },
+    {
+      "name": "10. GET Track Order (Unknown -> 404)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns 404 on unknown code/email', () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/track.php?code=TT-000000&email=nobody@example.invalid"
+      }
+    },
+    {
+      "name": "11. Security Guard (.htaccess -> 403 Forbidden)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Direct config.php access blocked with 403', () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/includes/config.php"
+      }
+    }
+  ]
+}

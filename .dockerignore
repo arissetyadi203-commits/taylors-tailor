@@ -1,0 +1,16 @@
+.git
+.github
+.env
+.env.*
+!.env.example
+includes/config.local.php
+assets/uploads/products/*
+!assets/uploads/products/.htaccess
+!assets/uploads/products/.gitkeep
+QA-SCENARIOS.md
+QA-SCENARIOS.csv
+DEFECT-LOG.md
+postman
+README.md
+CONTRIBUTING.md
+E2E-WORKFLOW.md

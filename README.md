@@ -2,6 +2,18 @@
 
 Made-to-measure tailoring storefront and internal workshop management (**Studio**) web application built with vanilla PHP (PDO/MySQL), HTML/JS, Tailwind CSS (CDN), and a client-side ID/EN language switcher.
 
+## Setup (Docker — Recommended for Team/CI, `TTA-12`)
+1. Copy `.env.example` to `.env` (optional; defaults run `APP_ENV=development` and `TT_DEMO_MODE=true`).
+2. Start Apache + PHP 8.2 + MySQL 8.0 with automatic SQL migrations (`schema.sql` through `phase9_production_reconciliation.sql`):
+   ```powershell
+   docker compose up -d --build
+   ```
+3. Create staff accounts inside the app container:
+   ```powershell
+   docker compose exec app php tools/create_staff.php owner@mail.com "StrongPass123" admin "Owner Name"
+   ```
+4. Open `http://localhost:8080/`.
+
 ## Setup (XAMPP, Windows)
 1. Place the project in `C:\xampp\htdocs\taylors-tailor\`.
 2. Start **Apache** and **MySQL** in the XAMPP Control Panel.
@@ -40,6 +52,7 @@ Made-to-measure tailoring storefront and internal workshop management (**Studio*
 - Use the `ID` / `EN` switch in the header on any storefront or Studio page; language preference persists across pages via `localStorage` (`tt_language`).
 - Follow the desktop customer-to-Studio verification checklist in [E2E-WORKFLOW.md](E2E-WORKFLOW.md) and the structured QA test case template in [QA-SCENARIOS.md](QA-SCENARIOS.md) ([QA-SCENARIOS.csv](QA-SCENARIOS.csv)).
 - Follow the Git branching and collaboration rules in [CONTRIBUTING.md](CONTRIBUTING.md).
+- REST API validation tests are in [postman/taylors-tailor.postman_collection.json](postman/taylors-tailor.postman_collection.json), and QA defects / UAT sign-off are tracked in [DEFECT-LOG.md](DEFECT-LOG.md).
 - Product edits affect new orders only. Each `order_items` row snapshots the purchase-time name, fabric, and unit price.
 - Studio client management never deletes clients. Deactivation is reversible; anonymization is irreversible and removes contact/address/measurement details while retaining order totals and garment history.
 - Shipment addresses are snapshotted on each order. Editing an address on a client profile changes only that order's snapshot.

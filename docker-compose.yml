@@ -1,0 +1,44 @@
+services:
+  db:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${TT_DB_NAME:-taylors_tailor}
+      MYSQL_USER: ${TT_DB_USER:-taylors}
+      MYSQL_PASSWORD: ${TT_DB_PASS:-taylors_dev}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root_dev}
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./database/phase3.sql:/docker-entrypoint-initdb.d/02-phase3.sql:ro
+      - ./database/phase5.sql:/docker-entrypoint-initdb.d/03-phase5.sql:ro
+      - ./database/phase6.sql:/docker-entrypoint-initdb.d/04-phase6.sql:ro
+      - ./database/phase7.sql:/docker-entrypoint-initdb.d/05-phase7.sql:ro
+      - ./database/phase8.sql:/docker-entrypoint-initdb.d/06-phase8.sql:ro
+      - ./database/phase9_production_reconciliation.sql:/docker-entrypoint-initdb.d/07-phase9.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -p$$MYSQL_ROOT_PASSWORD"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  app:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "${APP_PORT:-8080}:80"
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      TT_DEMO_MODE: ${TT_DEMO_MODE:-true}
+      TT_DB_HOST: db
+      TT_DB_NAME: ${TT_DB_NAME:-taylors_tailor}
+      TT_DB_USER: ${TT_DB_USER:-taylors}
+      TT_DB_PASS: ${TT_DB_PASS:-taylors_dev}
+      TT_SHIPPING_FEE: ${TT_SHIPPING_FEE:-35000}
+      TT_DAILY_CAPACITY: ${TT_DAILY_CAPACITY:-3}
+
+volumes:
+  db_data:
