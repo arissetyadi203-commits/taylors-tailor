@@ -57,10 +57,11 @@ if (!in_array($ttAppEnv, ['development', 'staging', 'production'], true)) {
 }
 
 define('APP_ENV', $ttAppEnv);
-define('DB_HOST', (string)tt_config_raw($ttLocalConfig, ['TT_DB_HOST', 'DB_HOST'], '127.0.0.1'));
-define('DB_NAME', (string)tt_config_raw($ttLocalConfig, ['TT_DB_NAME', 'DB_NAME'], 'taylors_tailor'));
-define('DB_USER', (string)tt_config_raw($ttLocalConfig, ['TT_DB_USER', 'DB_USER'], 'root'));
-define('DB_PASS', (string)tt_config_raw($ttLocalConfig, ['TT_DB_PASS', 'DB_PASS'], ''));
+define('DB_HOST', (string)tt_config_raw($ttLocalConfig, ['TT_DB_HOST', 'DB_HOST', 'MYSQLHOST'], '127.0.0.1'));
+define('DB_PORT', max(1, (int)tt_config_raw($ttLocalConfig, ['TT_DB_PORT', 'DB_PORT', 'MYSQLPORT'], 3306)));
+define('DB_NAME', (string)tt_config_raw($ttLocalConfig, ['TT_DB_NAME', 'DB_NAME', 'MYSQLDATABASE'], 'taylors_tailor'));
+define('DB_USER', (string)tt_config_raw($ttLocalConfig, ['TT_DB_USER', 'DB_USER', 'MYSQLUSER'], 'root'));
+define('DB_PASS', (string)tt_config_raw($ttLocalConfig, ['TT_DB_PASS', 'DB_PASS', 'MYSQLPASSWORD'], ''));
 define('SHIPPING_FEE', max(0, (int)tt_config_raw($ttLocalConfig, ['TT_SHIPPING_FEE', 'SHIPPING_FEE'], 35000)));
 
 // true  = orders are auto-marked PAID (no gateway yet) and Studio uses demo inline MFA. MUST be false in production.

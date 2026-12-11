@@ -8,6 +8,10 @@ WORKDIR /var/www/html
 COPY . /var/www/html
 
 RUN mkdir -p /var/www/html/assets/uploads/products \
-    && chown -R www-data:www-data /var/www/html/assets/uploads
+    && chown -R www-data:www-data /var/www/html/assets/uploads \
+    && sed -i 's/\r$//' /var/www/html/tools/docker-entrypoint.sh \
+    && chmod +x /var/www/html/tools/docker-entrypoint.sh
 
 EXPOSE 80
+
+ENTRYPOINT ["/var/www/html/tools/docker-entrypoint.sh"]
